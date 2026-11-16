@@ -1,0 +1,96 @@
+name: bgroup-diag-basic
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'bgroup/**'
+      - 'tools/**'
+      - 'designs/**'
+      - 'rtl/**'
+      - '.github/workflows/**'
+
+jobs:
+  flow:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { preset: basic,      design: adder128 }
+          - { preset: basic-mux2, design: adder128 }
+          - { preset: basic-maj3, design: adder128 }
+          - { preset: basic-fa,   design: adder128 }
+    env:
+      PRESET: ${{ matrix.preset }}
+      DESIGN: ${{ matrix.design }}
+      SEED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: pull ORFS image
+        run: docker pull openroad/orfs:latest
+
+      - name: trim + RTL-to-GDS + measure (single container)
+        run: |
+          mkdir -p out
+          docker run --rm -e PRESET -e DESIGN -e SEED \
+            -v $PWD:/work -v $PWD/out:/out openroad/orfs:latest bash -lc '
+            set -e
+            BINS=$(ls -d /OpenROAD-flow-scripts/tools/install/*/bin 2>/dev/null | tr "\n" ":")
+            export PATH="${BINS}${PATH}"
+            F=/OpenROAD-flow-scripts/flow
+            P=$F/platforms/sky130hd
+            LIBF=$P/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+
+            echo "===== 1. trim ($PRESET) ====="
+            mkdir -p /out/orig /out/trimmed
+            cp $P/lef/sky130_fd_sc_hd.tlef $P/lef/sky130_fd_sc_hd_merged.lef $LIBF /out/orig/
+            python3 /work/tools/trim_lib.py --lib $LIBF \
+              --lef $P/lef/sky130_fd_sc_hd_merged.lef --preset "$PRESET" \
+              --outdir /out/trimmed --json /out/trimmed/trim_report.json
+            cp /out/trimmed/sky130_fd_sc_hd__tt_025C_1v80.lib $P/lib/
+            cp /out/trimmed/sky130_fd_sc_hd_merged.lef $P/lef/
+
+            echo "===== 2. RTL to GDS ====="
+            cd $F
+            mkdir -p designs/sky130hd/$DESIGN
+            cp /work/designs/$DESIGN/config.mk /work/designs/$DESIGN/constraint.sdc designs/sky130hd/$DESIGN/
+            if ! make DESIGN_CONFIG=./designs/sky130hd/$DESIGN/config.mk > /out/make.log 2>&1; then
+              echo "MAKE_FAILED"
+              tail -25 /out/make.log
+              echo "===== DIAG: verbose ABC on the same design ====="
+              yosys -v3 -p "read_liberty $LIBF; read_verilog /work/rtl/$DESIGN.v; synth -top top -flatten; abc -liberty $LIBF -showtmp" 2>&1 \
+                 | grep -viE "^[0-9]+(\.[0-9]+)*\. Executing" | tail -60 || true
+              cp -a logs results /out/ 2>/dev/null || true
+              exit 1
+            fi
+            tail -12 /out/make.log
+            cp -a results reports logs /out/
+
+            echo "===== 3. measure ====="
+            DEF=$(find /out/results -name 6_final.def | head -1)
+            openroad -python /work/tools/odb_dump.py /out/odb_truth.json "$DEF" \
+                 $P/lef/sky130_fd_sc_hd.tlef $P/lef/sky130_fd_sc_hd_merged.lef 2>&1 | tail -2
+            python3 /work/tools/pin_density.py --def "$DEF" \
+                 --lef $P/lef/sky130_fd_sc_hd.tlef --lef $P/lef/sky130_fd_sc_hd_merged.lef \
+                 --grids 2.5,5,10 --out /out/density.json
+            python3 /work/tools/check_orient.py --truth /out/odb_truth.json --def "$DEF" \
+                 --lef $P/lef/sky130_fd_sc_hd_merged.lef --out /out/orient_check.json || true
+            python3 /work/tools/check_run.py --rundir /out --json /out/three_checks.json || true
+            python3 /work/tools/collect.py --rundir /out --design $DESIGN --lib $PRESET --seed $SEED \
+                 --density /out/density.json --csv /out/runs.csv \
+                 --notes "grid=5um util=0.50 den=0.65 sdc=vclk100ns load=50fF"
+          '
+
+      - name: inventory
+        if: always()
+        run: |
+          du -sh out/* 2>/dev/null || true
+          ls -la out/*.json out/runs.csv 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diag-${{ matrix.preset }}-${{ matrix.design }}
+          path: out/
+          if-no-files-found: warn

@@ -31,6 +31,10 @@ PRESETS = {
     "full-lite": ["and2", "or2", "nand2", "nor2", "xor2", "xnor2", "inv", "buf",
                   "maj3", "fa", "ha", "mux2"],
     "full-minus-a": None,  # full minus the a21oi family, see DROP_PRESETS
+    # diagnostics: is the 2-input-only library even mappable by ABC?
+    "basic-mux2": ["and2", "or2", "nand2", "nor2", "xor2", "xnor2", "inv", "buf", "mux2"],
+    "basic-maj3": ["and2", "or2", "nand2", "nor2", "xor2", "xnor2", "inv", "buf", "maj3"],
+    "basic-fa": ["and2", "or2", "nand2", "nor2", "xor2", "xnor2", "inv", "buf", "fa", "ha"],
 }
 
 DROP_PRESETS = {
