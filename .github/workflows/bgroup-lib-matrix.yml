@@ -1,0 +1,104 @@
+name: bgroup-lib-matrix
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'bgroup/**'
+      - 'tools/**'
+      - 'designs/**'
+      - 'rtl/**'
+      - '.github/workflows/**'
+
+jobs:
+  flow:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        lib: [basic, full, full-lite]
+    env:
+      LIB: ${{ matrix.lib }}
+      DESIGN: adder128
+      SEED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: pull ORFS image
+        run: docker pull openroad/orfs:latest
+
+      # one container for the whole job: the trimmed library has to survive from
+      # the trim step into the make step, and `docker run --rm` throws the
+      # container away (that bug cost two full runs)
+      - name: trim + RTL-to-GDS + measure (single container)
+        run: |
+          mkdir -p out
+          docker run --rm -e LIB -e DESIGN -e SEED \
+            -v $PWD:/work -v $PWD/out:/out openroad/orfs:latest bash -lc '
+            set -e
+            BINS=$(ls -d /OpenROAD-flow-scripts/tools/install/*/bin 2>/dev/null | tr "\n" ":")
+            export PATH="${BINS}${PATH}"
+            F=/OpenROAD-flow-scripts/flow
+            P=$F/platforms/sky130hd
+
+            echo "===== 0. tool versions ====="
+            openroad -version | head -2
+            yosys -V
+
+            echo "===== 1. trim library for preset $LIB ====="
+            mkdir -p /out/orig /out/trimmed
+            cp $P/lef/sky130_fd_sc_hd.tlef $P/lef/sky130_fd_sc_hd_merged.lef /out/orig/
+            cp $P/lib/sky130_fd_sc_hd__tt_025C_1v80.lib /out/orig/
+            python3 /work/tools/trim_lib.py --lib $P/lib/sky130_fd_sc_hd__tt_025C_1v80.lib \
+              --lef $P/lef/sky130_fd_sc_hd_merged.lef --preset "$LIB" \
+              --outdir /out/trimmed --json /out/trimmed/trim_report.json
+            cp /out/trimmed/sky130_fd_sc_hd__tt_025C_1v80.lib $P/lib/
+            cp /out/trimmed/sky130_fd_sc_hd_merged.lef $P/lef/
+
+            echo "===== 2. liberty parses ====="
+            if yosys -q -p "read_liberty -lib $P/lib/sky130_fd_sc_hd__tt_025C_1v80.lib"; then
+              echo "CHECK2 OK: trimmed liberty parses"
+            else
+              echo "CHECK2 WARN: yosys read_liberty complained (flow synth is authoritative)"
+            fi
+
+            echo "===== 3. RTL to GDS ====="
+            cd $F
+            mkdir -p designs/sky130hd/$DESIGN
+            cp /work/designs/$DESIGN/config.mk /work/designs/$DESIGN/constraint.sdc designs/sky130hd/$DESIGN/
+            if ! make DESIGN_CONFIG=./designs/sky130hd/$DESIGN/config.mk > /out/make.log 2>&1; then
+              echo "MAKE_FAILED"; tail -70 /out/make.log; exit 1
+            fi
+            tail -20 /out/make.log
+            cp -a results reports logs /out/
+
+            echo "===== 4. measure ====="
+            DEF=$(find /out/results -name 6_final.def | head -1)
+            echo "DEF=$DEF"
+            openroad -python /work/tools/odb_dump.py /out/odb_truth.json "$DEF" \
+                 $P/lef/sky130_fd_sc_hd.tlef $P/lef/sky130_fd_sc_hd_merged.lef 2>&1 | tail -3
+            python3 /work/tools/pin_density.py --def "$DEF" \
+                 --lef $P/lef/sky130_fd_sc_hd.tlef --lef $P/lef/sky130_fd_sc_hd_merged.lef \
+                 --grids 2.5,5,10 --out /out/density.json
+            echo "===== 5. orientation cross-check vs odb ====="
+            python3 /work/tools/check_orient.py --truth /out/odb_truth.json --def "$DEF" \
+                 --lef $P/lef/sky130_fd_sc_hd_merged.lef --out /out/orient_check.json || true
+            echo "===== 6. three checks + runs.csv row ====="
+            python3 /work/tools/check_run.py --rundir /out --json /out/three_checks.json || true
+            python3 /work/tools/collect.py --rundir /out --design $DESIGN --lib $LIB --seed $SEED \
+                 --density /out/density.json --csv /out/runs.csv \
+                 --notes "grid=5um util=0.50 den=0.65 sdc=vclk100ns load=50fF"
+          '
+
+      - name: inventory
+        if: always()
+        run: |
+          du -sh out/* 2>/dev/null || true
+          ls -la out/*.json out/runs.csv 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: run-${{ matrix.lib }}-${{ env.DESIGN }}
+          path: out/
+          if-no-files-found: warn

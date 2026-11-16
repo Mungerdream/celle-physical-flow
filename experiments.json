@@ -1,0 +1,15 @@
+{
+ "pdk": "sky130",
+ "designs": ["adder128"],
+ "libs": ["basic", "full", "full-lite"],
+ "seeds": [1],
+ "variant": "base",
+ "knobs": {
+  "core_utilization": 0.50,
+  "place_density": 0.65,
+  "sdc_clock_ns": 100,
+  "grid_um": [2.5, 5, 10],
+  "density_grid_um_table": 5
+ },
+ "note": "第一轮（组B冒烟）：单种子、单设计、三套库。第二阶段把 designs 换成 17 个 EPFL 设计、seeds 换成 [1,2,3] 即得 153 组。"
+}
