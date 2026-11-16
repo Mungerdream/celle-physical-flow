@@ -27,14 +27,18 @@ PREFIX = "sky130_fd_sc_hd__"
 # so "and2_1" and "and2b_2" both start with "and2".
 PRESETS = {
     "full": None,  # no trimming
-    "basic": ["and2", "or2", "nand2", "nor2", "xor2", "xnor2", "inv", "buf"],
-    "full-lite": ["and2", "or2", "nand2", "nor2", "xor2", "xnor2", "inv", "buf",
-                  "maj3", "fa", "ha", "mux2"],
-    "full-minus-a": None,  # full minus the a21oi family, see DROP_PRESETS
-    # diagnostics: is the 2-input-only library even mappable by ABC?
+    # "basic" is the smallest library ORFS's ABC can actually map these designs
+    # onto: a strictly 2-input library fails ('check -assert', undriven ports) for
+    # adder128 with basic, basic+mux2 and basic+maj3 alike, and only succeeds once
+    # fa/ha are present.  Both are conventional cells, not the multi-input
+    # composites this study is about, so they belong in the baseline.
+    "basic": ["and2", "or2", "nand2", "nor2", "xor2", "xnor2", "inv", "buf", "fa", "ha"],
+    "basic-2in": ["and2", "or2", "nand2", "nor2", "xor2", "xnor2", "inv", "buf"],
     "basic-mux2": ["and2", "or2", "nand2", "nor2", "xor2", "xnor2", "inv", "buf", "mux2"],
     "basic-maj3": ["and2", "or2", "nand2", "nor2", "xor2", "xnor2", "inv", "buf", "maj3"],
-    "basic-fa": ["and2", "or2", "nand2", "nor2", "xor2", "xnor2", "inv", "buf", "fa", "ha"],
+    "full-lite": ["and2", "or2", "nand2", "nor2", "xor2", "xnor2", "inv", "buf",
+                  "fa", "ha", "maj3", "mux2"],
+    "full-minus-a": None,  # full minus the a21oi family, see DROP_PRESETS
 }
 
 DROP_PRESETS = {

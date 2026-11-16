@@ -155,6 +155,12 @@ def build_row(rundir, design, lib, seed, pdk="sky130", script_ver="tools-0.1",
             row["pin_density_max"] = round(d5.get("pins_per_um2_max", ""), 5)
             row["grid_um"] = 5
 
+    usage = load_json(os.path.join(rundir, "usage.json"))
+    if usage:
+        row["composite_instances"] = usage.get("composite_instances")
+        row["composite_share"] = usage.get("composite_share_of_logic")
+        row["logic_instances"] = usage.get("logic_instances")
+
     if status is None:
         ok = bool(rpt) and row["area_layout"] != ""
         status = "success" if ok else "fail"

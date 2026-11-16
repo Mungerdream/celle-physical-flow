@@ -1,4 +1,4 @@
-# EPFL combinational benchmark: priority (bit-priority encoder, ~1k cells)
+# EPFL combinational benchmark: priority
 export DESIGN_NICKNAME = priority
 export DESIGN_NAME     = top
 export PLATFORM        = sky130hd
