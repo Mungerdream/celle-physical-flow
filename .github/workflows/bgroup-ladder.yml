@@ -19,7 +19,6 @@ jobs:
   ladder:
     runs-on: ubuntu-22.04
     timeout-minutes: 300
-    if: contains(github.event.inputs.designs, matrix.design) && contains(github.event.inputs.libs, matrix.lib)
     strategy:
       fail-fast: false
       max-parallel: 14
@@ -34,9 +33,12 @@ jobs:
       UTILS: ${{ github.event.inputs.utils }}
     steps:
       - uses: actions/checkout@v4
+        if: contains(github.event.inputs.designs, matrix.design) && contains(github.event.inputs.libs, matrix.lib)
       - run: docker pull openroad/orfs:latest
+        if: contains(github.event.inputs.designs, matrix.design) && contains(github.event.inputs.libs, matrix.lib)
 
       - name: ladder
+        if: contains(github.event.inputs.designs, matrix.design) && contains(github.event.inputs.libs, matrix.lib)
         run: |
           mkdir -p out
           docker run --rm -e DESIGN -e PRESET -e UTILS \
@@ -95,7 +97,7 @@ jobs:
           '
 
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && contains(github.event.inputs.designs, matrix.design) && contains(github.event.inputs.libs, matrix.lib)
         with:
           name: ladder-${{ matrix.design }}-${{ matrix.lib }}
           path: |
