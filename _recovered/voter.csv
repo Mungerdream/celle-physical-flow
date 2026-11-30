@@ -1,0 +1,5 @@
+run_id,design,pdk,lib,seed,area_logic,area_layout,util,wirelen,cong,wns,cells,pin_density,status,script_ver,area_die,tns,drc_errors,cells_stdcell,area_logic_synth,n_insts_def,grid_um,pin_density_p95,pin_density_max,variant,notes,grt_wirelength
+sky130_basic_voter_s1,voter,sky130,basic,1,,,,,,,,,fail,tools-0.1,,,,,,,,,,,ladder u=86 ERROR GPL-0301,
+sky130_basic_voter_s1,voter,sky130,basic,1,,,,,,,,,fail,tools-0.1,,,,,,,,,,,ladder u=87 ERROR GPL-0301,
+sky130_basic_voter_s1,voter,sky130,basic,1,,,,,,,,,fail,tools-0.1,,,,,,,,,,,ladder u=88 ERROR GPL-0301,
+sky130_basic_voter_s1,voter,sky130,basic,1,,,,,,,,,fail,tools-0.1,,,,,,,,,,,ladder u=89 ERROR GPL-0301,

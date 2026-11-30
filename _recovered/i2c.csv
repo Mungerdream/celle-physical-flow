@@ -1,0 +1,9 @@
+run_id,design,pdk,lib,seed,area_logic,area_layout,util,wirelen,cong,wns,cells,pin_density,status,script_ver,area_die,tns,drc_errors,cells_stdcell,area_logic_synth,n_insts_def,grid_um,pin_density_p95,pin_density_max,variant,notes,grt_wirelength,def_rows_bbox_um2,netlist_cells,check_components_eq_netlist,rows_area_um2,check_core_area_delta_pct
+sky130_basic_i2c_s1,i2c,sky130,basic,1,5606.627,8720.86,0.739885,20201,0,97.6106,2630,,success,tools-0.1,9427.44,0,0,1599,5606.627,2630,,,,base,ladder u=62 den=0.65 vclk100ns load=50fF,,,1599,True,8720.86,0.0
+sky130_basic_i2c_s1,i2c,sky130,basic,1,5606.627,8340.5,0.774377,20511,0,97.5051,2509,,success,tools-0.1,9138.4,0,0,1602,5606.627,2509,,,,base,ladder u=64 den=0.65 vclk100ns load=50fF,,,1601,False,8340.5,-0.0
+sky130_basic_i2c_s1,i2c,sky130,basic,1,5606.627,8216.63,0.784833,20345,0,97.6051,2490,,success,tools-0.1,8867.05,0,0,1599,5606.627,2490,,,,base,ladder u=66 den=0.65 vclk100ns load=50fF,,,1599,True,8216.63,0.0
+sky130_basic_i2c_s1,i2c,sky130,basic,1,5606.627,7847.53,0.822704,20323,0,97.5215,2338,,success,tools-0.1,8611.84,0,0,1602,5606.627,2338,,,,base,ladder u=68 den=0.65 vclk100ns load=50fF,,,1602,True,7847.53,-0.0
+sky130_full_i2c_s1,i2c,sky130,full,1,4349.171,6794.02,0.765746,19116,0,97.1204,1803,,success,tools-0.1,7353.92,0,0,1086,4349.171,1803,,,,base,ladder u=62 den=0.65 vclk100ns load=50fF,,,1086,True,6794.02,-0.0
+sky130_full_i2c_s1,i2c,sky130,full,1,,,,,,,,,fail,tools-0.1,,,,,,,,,,,ladder u=64 ERROR PPL-0024,,,,,,
+sky130_full_i2c_s1,i2c,sky130,full,1,4349.171,6349.84,0.814384,18251,0,97.1039,1714,,success,tools-0.1,6918.08,0,0,1085,4349.171,1714,,,,base,ladder u=66 den=0.65 vclk100ns load=50fF,,,1085,True,6349.84,0.0
+sky130_full_i2c_s1,i2c,sky130,full,1,,,,,,,,,fail,tools-0.1,,,,,,,,,,,ladder u=68 ERROR PPL-0024,,,,,,

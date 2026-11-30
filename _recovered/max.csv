@@ -1,0 +1,9 @@
+run_id,design,pdk,lib,seed,area_logic,area_layout,util,wirelen,cong,wns,cells,pin_density,status,script_ver,area_die,tns,drc_errors,cells_stdcell,area_logic_synth,n_insts_def,grid_um,pin_density_p95,pin_density_max,variant,notes,grt_wirelength,def_rows_bbox_um2,netlist_cells,check_components_eq_netlist,rows_area_um2,check_core_area_delta_pct
+sky130_basic_max_s1,max,sky130,basic,1,14627.779,41016.8,0.422091,61536,0,86.8034,9777,,success,tools-0.1,42615.4,0,0,4336,14627.779,9777,,,,base,ladder u=35 den=0.65 vclk100ns load=50fF,,,4315,False,41016.84,0.0
+sky130_basic_max_s1,max,sky130,basic,1,14627.779,35741.8,0.481551,60975,0,86.8805,9168,,success,tools-0.1,37337.8,0,0,4330,14627.779,9168,,,,base,ladder u=40 den=0.65 vclk100ns load=50fF,,,4313,False,35741.78,-0.0
+sky130_basic_max_s1,max,sky130,basic,1,14627.779,31799.2,0.540193,60621,0,87.0031,8729,,success,tools-0.1,33231.5,0,0,4331,14627.779,8729,,,,base,ladder u=45 den=0.65 vclk100ns load=50fF,,,4315,False,31799.25,0.0
+sky130_basic_max_s1,max,sky130,basic,1,,,,,,,,,fail,tools-0.1,,,,,,,,,,,ladder u=50 ERROR PPL-0024,,,,,,
+sky130_full_max_s1,max,sky130,full,1,11980.24,33616,0.43332,64257,0,86.9601,7662,,success,tools-0.1,34972.7,0,0,3206,11980.24,7662,,,,base,ladder u=35 den=0.65 vclk100ns load=50fF,,,3193,False,33615.99,-0.0
+sky130_full_max_s1,max,sky130,full,1,,,,,,,,,fail,tools-0.1,,,,,,,,,,,ladder u=40 ERROR PPL-0024,,,,,,
+sky130_full_max_s1,max,sky130,full,1,,,,,,,,,fail,tools-0.1,,,,,,,,,,,ladder u=45 ERROR PPL-0024,,,,,,
+sky130_full_max_s1,max,sky130,full,1,,,,,,,,,fail,tools-0.1,,,,,,,,,,,ladder u=50 ERROR PPL-0024,,,,,,
