@@ -42,6 +42,7 @@ def main():
     by_name = {i.name: i for i in d["insts"]}
 
     per_orient = {}
+    pairs = {}
     total = 0
     compared = 0
     missing_pin = 0
@@ -55,6 +56,7 @@ def main():
         if m is None:
             continue
         o = t["orient"]
+        pairs["%s->%s" % (inst.orient, o)] = pairs.get("%s->%s" % (inst.orient, o), 0) + 1
         st = per_orient.setdefault(o, {"n": 0, "max_nm": 0.0, "sum_nm": 0.0, "over_tol": 0})
         for pname, bb in t["iterms"].items():
             total += 1
@@ -86,6 +88,7 @@ def main():
         "max_err_nm": round(worst, 3),
         "worst": worst_info,
         "n_over_tol": sum(v["over_tol"] for v in per_orient.values()),
+        "orient_pairs_def_to_odb": pairs,
         "per_orient": {k: {"n": v["n"], "max_nm": round(v["max_nm"], 3),
                            "mean_nm": round(v["sum_nm"] / v["n"], 3) if v["n"] else None,
                            "over_tol": v["over_tol"]}

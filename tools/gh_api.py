@@ -24,19 +24,24 @@ def _token():
     return ""
 
 
-def _curl(url, tok, accept=None):
+def _curl(url, tok, accept=None, method=None, body=None):
     """Fetch via curl. Header goes in a temp config file (never in argv)."""
     cfg = 'header = "Authorization: token %s"\n' % tok
     cfg += 'header = "Accept: %s"\n' % (accept or "application/vnd.github+json")
     cfg += 'header = "User-Agent: hermes-agent"\n'
+    if body is not None:
+        cfg += 'header = "Content-Type: application/json"\n'
     fd, path = tempfile.mkstemp(suffix=".curlcfg")
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
             f.write(cfg)
-        p = subprocess.run(
-            ["curl", "-sS", "-L", "--ssl-no-revoke", "--max-time", "120", "-K", path, url],
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-        )
+        cmd = ["curl", "-sS", "-L", "--ssl-no-revoke", "--max-time", "120", "-K", path]
+        if method:
+            cmd += ["-X", method]
+        if body is not None:
+            cmd += ["-d", body]
+        cmd.append(url)
+        p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     finally:
         try:
             os.remove(path)
@@ -47,14 +52,16 @@ def _curl(url, tok, accept=None):
     return p.stdout
 
 
-def call(path, raw=False, accept=None):
+def call(path, raw=False, accept=None, method=None, body=None):
     tok = _token()
     if not tok:
         raise SystemExit("no token available")
     url = path if path.startswith("http") else "https://api.github.com" + path
-    data = _curl(url, tok, accept)
+    data = _curl(url, tok, accept, method, body)
     if raw:
         return data
+    if not data.strip():
+        return {}
     return json.loads(data.decode("utf-8"))
 
 

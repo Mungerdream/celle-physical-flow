@@ -223,24 +223,33 @@ def _flush_comp(buf, insts, pat_comp, pat_placed):
 def xform(u, v, w, h, orient):
     """Map a macro-local point to layout-local coordinates for one orientation.
 
-    Reference (LEF/DEF): N=0, W=90 CCW, S=180, E=270 CCW; the F* variants add a
-    y-mirror before the rotation.  w,h are the unrotated macro size.
+    Accepts both naming systems: DEF/LEF names (N, S, E, W, FN, FS, FE, FW) and
+    OpenDB/orfs names (R0, R180, R90, R270, MY, MX, MYR90, MXR90).
+
+    Mapping (dbOrientType::getString):  N=R0  S=R180  W=R90  E=R270
+                                        FN=MY FS=MX FE=MYR90 FW=MXR90
+
+    Bug fixed 2026-11-30: the F* forms were mirroring about the wrong axis
+    (FS gave (w-u, h-v), i.e. MY). Measured against odb on sky130 priority:
+    R0 pins agreed to 0.000 nm while every FS/MX pin was off by ~1.98 um.
     """
     o = orient.upper()
-    mirror = o.startswith("F")
-    rot = o[-1] if mirror else o
-    if mirror:
-        v = h - v
-    if rot == "N":
+    if o in ("N", "R0"):
         return u, v
-    if rot == "S":
+    if o in ("S", "R180"):
         return w - u, h - v
-    if rot == "W":
-        # 90 deg CCW: (x,y) -> (-y, x), shifted by h in x
+    if o in ("W", "R90"):          # 90 deg CCW: (x,y) -> (h-y, x)
         return h - v, u
-    if rot == "E":
-        # 270 deg CCW: (x,y) -> (y, -x), shifted by w in y
+    if o in ("E", "R270"):         # 270 deg CCW: (x,y) -> (y, w-x)
         return v, w - u
+    if o in ("FS", "MX"):          # mirror about X: y -> h-y
+        return u, h - v
+    if o in ("FN", "MY"):          # mirror about Y: x -> w-x
+        return w - u, v
+    if o in ("FE", "MYR90"):       # MY then 90 CCW
+        return h - v, w - u
+    if o in ("FW", "MXR90"):       # MX then 90 CCW
+        return v, u
     raise ValueError("bad orientation %r" % orient)
 
 
