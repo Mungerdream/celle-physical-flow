@@ -16,36 +16,22 @@ on:
         default: '60,68,72,76,80,84,88'
 
 jobs:
-  prep:
-    runs-on: ubuntu-22.04
-    outputs:
-      matrix: ${{ steps.m.outputs.matrix }}
-    steps:
-      - id: m
-        run: |
-          python3 - <<'PY' >> $GITHUB_OUTPUT
-          import json, os
-          ds = [d.strip() for d in os.environ["IN_D"].split(",") if d.strip()]
-          ls = [l.strip() for l in os.environ["IN_L"].split(",") if l.strip()]
-          print("matrix=" + json.dumps([{"design": d, "lib": l} for d in ds for l in ls]))
-          PY
-        env:
-          IN_D: ${{ inputs.designs }}
-          IN_L: ${{ inputs.libs }}
-
   ladder:
-    needs: prep
     runs-on: ubuntu-22.04
     timeout-minutes: 300
+    if: contains(github.event.inputs.designs, matrix.design) && contains(github.event.inputs.libs, matrix.lib)
     strategy:
       fail-fast: false
       max-parallel: 14
-      matrix: ${{ fromJson(needs.prep.outputs.matrix) }}
+      matrix:
+        design: [adder128, bar, cavlc, div, hyp, i2c, int2float, log2, max,
+                 mem_ctrl, multiplier, priority, router, sin, sqrt, square, voter]
+        lib: [basic, full]
     name: ladder (${{ matrix.design }}, ${{ matrix.lib }})
     env:
       DESIGN: ${{ matrix.design }}
       PRESET: ${{ matrix.lib }}
-      UTILS: ${{ inputs.utils }}
+      UTILS: ${{ github.event.inputs.utils }}
     steps:
       - uses: actions/checkout@v4
       - run: docker pull openroad/orfs:latest
