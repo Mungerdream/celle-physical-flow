@@ -1,13 +1,6 @@
 name: bgroup-main
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'bgroup/**'
-      - 'tools/**'
-      - 'designs/**'
-      - 'rtl/**'
-      - '.github/workflows/**'
 
 jobs:
   flow:
