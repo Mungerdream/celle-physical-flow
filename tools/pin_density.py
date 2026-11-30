@@ -23,7 +23,7 @@ def load(lef_paths, def_path):
     return macros, d
 
 
-def run(def_path, lef_paths, grids, out_json=None, top=10, quiet=False):
+def run(def_path, lef_paths, grids, out_json=None, top=10, quiet=False, legacy=False):
     macros, d = load(lef_paths, def_path)
     dbu = d["dbu"]
     missing = {}
@@ -43,7 +43,7 @@ def run(def_path, lef_paths, grids, out_json=None, top=10, quiet=False):
         "grids": {},
     }
     for g in grids:
-        gd = lefdef.grid_density(macros, d["insts"], g, dbu=dbu)
+        gd = lefdef.grid_density(macros, d["insts"], g, dbu=dbu, legacy=legacy)
         st = lefdef.density_stats(gd)
         st["top_bins"] = sorted(
             ((k[0], k[1], v, v / (g * g)) for k, v in gd["pins"].items()),
@@ -70,9 +70,11 @@ def main():
     ap.add_argument("--grids", default="2.5,5,10")
     ap.add_argument("--out", default=None)
     ap.add_argument("--top", type=int, default=10)
+    ap.add_argument("--legacy-xform", action="store_true",
+                    help="reproduce the pre-fix F*/MX transform (for error quantification only)")
     a = ap.parse_args()
     grids = [float(x) for x in a.grids.split(",") if x.strip()]
-    run(a.def_path, a.lefs, grids, a.out, a.top)
+    run(a.def_path, a.lefs, grids, a.out, a.top, legacy=a.legacy_xform)
 
 
 if __name__ == "__main__":

@@ -220,7 +220,7 @@ def _flush_comp(buf, insts, pat_comp, pat_placed):
 # ---------------------------------------------------------------- orientations
 
 
-def xform(u, v, w, h, orient):
+def xform(u, v, w, h, orient, legacy=False):
     """Map a macro-local point to layout-local coordinates for one orientation.
 
     Accepts both naming systems: DEF/LEF names (N, S, E, W, FN, FS, FE, FW) and
@@ -234,6 +234,21 @@ def xform(u, v, w, h, orient):
     R0 pins agreed to 0.000 nm while every FS/MX pin was off by ~1.98 um.
     """
     o = orient.upper()
+    if legacy:
+        # pre-fix behaviour, kept only to quantify how wrong the old numbers were
+        mirror = o.startswith("F")
+        rot = o[-1] if mirror else o
+        if mirror:
+            v = h - v
+        if rot == "N":
+            return u, v
+        if rot == "S":
+            return w - u, h - v
+        if rot == "W":
+            return h - v, u
+        if rot == "E":
+            return v, w - u
+        raise ValueError("bad orientation %r" % orient)
     if o in ("N", "R0"):
         return u, v
     if o in ("S", "R180"):
@@ -253,17 +268,17 @@ def xform(u, v, w, h, orient):
     raise ValueError("bad orientation %r" % orient)
 
 
-def pin_abs(inst, macro, pin_name, dbu):
+def pin_abs(inst, macro, pin_name, dbu, legacy=False):
     """Absolute pin centre in DEF DBU."""
     u, v = macro.pins[pin_name]
-    dx, dy = xform(u, v, macro.w, macro.h, inst.orient)
+    dx, dy = xform(u, v, macro.w, macro.h, inst.orient, legacy)
     return inst.x + dx * dbu, inst.y + dy * dbu
 
 
 # ---------------------------------------------------------------- grid density
 
 
-def grid_density(macros, insts, grid_um, dbu=1000, origin=None):
+def grid_density(macros, insts, grid_um, dbu=1000, origin=None, legacy=False):
     """Bucket every pin into a floor(x/g) x floor(y/g) grid.
 
     Returns dict with:
@@ -293,7 +308,7 @@ def grid_density(macros, insts, grid_um, dbu=1000, origin=None):
         cells[(i0, j0)] = cells.get((i0, j0), 0) + 1
         cellarea[(i0, j0)] = cellarea.get((i0, j0), 0.0) + w * h
         for pname in m.pins:
-            px, py = pin_abs(inst, m, pname, dbu)
+            px, py = pin_abs(inst, m, pname, dbu, legacy)
             i = int(math.floor((px / dbu - ox) / g))
             j = int(math.floor((py / dbu - oy) / g))
             pins[(i, j)] = pins.get((i, j), 0) + 1
