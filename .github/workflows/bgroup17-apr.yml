@@ -1,0 +1,123 @@
+name: bgroup17-apr
+# 17 设计 × (basic|full) 的完整 APR，自动找一个能跑完的 util（从高往低试），
+# 并记录该点的逻辑面积/核心区/引脚密度/复合占比 + odb 逐引脚对账。
+# 输入 designs 用逗号分隔，想跑哪个子集就传哪个。
+#
+# 为什么从高往低试：util = A_logic/A_core，util 越高框越小。两个已知失败机制
+#   GPL-0301 单元容量 >100%（框太小）
+#   PPL-0024 IO 引脚位不够（框太小、周长不够）
+# 都是从高 util 开始撞，所以一个可行的起点 = 第一个 make 成功的 util。
+on:
+  workflow_dispatch:
+    inputs:
+      designs:
+        description: 'comma separated design list'
+        default: 'priority,voter'
+      utils:
+        description: 'util values to try, descending'
+        default: '50,45,40,35,30'
+      libs:
+        description: 'comma separated library presets'
+        default: 'basic,full'
+
+jobs:
+  prep:
+    runs-on: ubuntu-22.04
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      utils: ${{ steps.m.outputs.utils }}
+    steps:
+      - id: m
+        run: |
+          python3 - <<'PY' >> $GITHUB_OUTPUT
+          import json, os
+          ds = [d.strip() for d in os.environ["IN_D"].split(",") if d.strip()]
+          ls = [l.strip() for l in os.environ["IN_L"].split(",") if l.strip()]
+          us = [u.strip() for u in os.environ["IN_U"].split(",") if u.strip()]
+          print("matrix=" + json.dumps([{"design": d, "lib": l} for d in ds for l in ls]))
+          print("utils=" + ",".join(us))
+          PY
+        env:
+          IN_D: ${{ inputs.designs }}
+          IN_L: ${{ inputs.libs }}
+          IN_U: ${{ inputs.utils }}
+
+  apr:
+    needs: prep
+    runs-on: ubuntu-22.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.prep.outputs.matrix) }}
+    env:
+      DESIGN: ${{ matrix.design }}
+      PRESET: ${{ matrix.lib }}
+      UTILS: ${{ needs.prep.outputs.utils }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker pull openroad/orfs:latest
+
+      - name: flow (descending util until one works) + collect + reconcile
+        run: |
+          mkdir -p out
+          docker run --rm -e DESIGN -e PRESET -e UTILS \
+            -v $PWD:/work -v $PWD/out:/out openroad/orfs:latest bash -lc '
+            set -e
+            BINS=$(ls -d /OpenROAD-flow-scripts/tools/install/*/bin 2>/dev/null | tr "\n" ":")
+            export PATH="${BINS}${PATH}"
+            F=/OpenROAD-flow-scripts/flow
+            P=$F/platforms/sky130hd
+            LIBF=$P/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+            TLEF=$P/lef/sky130_fd_sc_hd.tlef
+            CLEF=$P/lef/sky130_fd_sc_hd_merged.lef
+            python3 /work/tools/trim_lib.py --lib $LIBF --lef $CLEF --preset "$PRESET" \
+              --outdir /out/trimmed --json /out/trimmed/trim_report.json
+            cp /out/trimmed/sky130_fd_sc_hd__tt_025C_1v80.lib $P/lib/
+            cp /out/trimmed/sky130_fd_sc_hd_merged.lef $P/lef/
+            cd $F
+            mkdir -p designs/sky130hd/$DESIGN
+            cp /work/designs/$DESIGN/config.mk /work/designs/$DESIGN/constraint.sdc designs/sky130hd/$DESIGN/
+            OK=""
+            for U in $(echo $UTILS | tr "," " "); do
+              rm -rf results reports logs
+              echo "=== try $DESIGN/$PRESET util=$U"
+              if make DESIGN_CONFIG=./designs/sky130hd/$DESIGN/config.mk CORE_UTILIZATION=$U \
+                   > /tmp/make.log 2>&1; then OK=$U; break; fi
+              tail -6 /tmp/make.log
+            done
+            if [ -z "$OK" ]; then echo "ALL_UTILS_FAILED"; exit 1; fi
+            echo "FEASIBLE_UTIL=$OK"
+            cp -a results reports logs /out/
+            echo "$OK" > /out/util_used.txt
+            DEF=$(find /out/results -name 6_final.def | head -1)
+            DRC=$(grep -o "\"detailedroute__route__drc_errors\": *[0-9]*" /out/logs/sky130hd/$DESIGN/base/6_report.json \
+                  | grep -o "[0-9]*$" || echo "")
+            echo "DEF=$DEF DRC=$DRC"
+            python3 /work/tools/collect.py --rundir /out --design "$DESIGN" --lib "$PRESET" \
+              --seed 1 --pdk sky130 --csv /out/runs.csv \
+              --notes "apr17 util=$OK den=0.65 vclk100ns load=50fF"
+
+            echo "=== odb reconcile"
+            printf "set argv [list \"%s\" \"%s\" \"%s\" \"%s\"]\nsource /work/tools/odb_dump.tcl\nexit\n" \
+                   "/out/odb_truth.txt" "$DEF" "$TLEF" "$CLEF" > /tmp/runA.tcl
+            openroad -no_init /tmp/runA.tcl | tail -2
+            python3 /work/tools/odb_truth_parse.py --txt /out/odb_truth.txt --out /out/odb_truth.json
+            python3 /work/tools/check_orient.py --truth /out/odb_truth.json --def "$DEF" \
+                 --lef $TLEF --lef $CLEF --out /out/orient_check.json && echo "ORIENT PASS" || echo "ORIENT FAIL"
+
+            echo "=== density (fixed transform)"
+            python3 /work/tools/pin_density.py --def "$DEF" --lef $TLEF --lef $CLEF \
+                 --grids 2.5,5,10 --out /out/density.json
+          '
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apr17-${{ matrix.design }}-${{ matrix.lib }}
+          path: |
+            out/runs.csv
+            out/density.json
+            out/orient_check.json
+            out/util_used.txt
+          if-no-files-found: warn
