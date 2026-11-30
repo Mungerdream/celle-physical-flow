@@ -1,54 +1,54 @@
-design,lib,util_asked,status,area_logic,area_layout,eff_util,drc_errors,cells_stdcell,composite_share,pin_density,pin_density_p95,pin_density_max,notes,run_id
-priority,basic,30,success,3274.39,10462.5,0.37802,0,998,0.0,1.04277,1.88,2.12,shrink util=30 den=0.65 vclk100ns load=50fF,sky130_basic_priority_s1
-priority,basic,35,success,3274.39,8891.03,0.440895,0,998,0.0,1.1144,1.96,2.28,shrink util=35 den=0.65 vclk100ns load=50fF,sky130_basic_priority_s1
-priority,basic,40,success,3274.39,7807.49,0.501122,0,998,0.0,1.23602,2.0,2.2,shrink util=40 den=0.65 vclk100ns load=50fF,sky130_basic_priority_s1
-priority,basic,45,success,3274.39,6906.62,0.565399,0,998,0.0,1.34222,1.96,2.2,shrink util=45 den=0.65 vclk100ns load=50fF,sky130_basic_priority_s1
-priority,basic,50,success,3274.39,6349.84,0.611232,0,998,0.0,1.35391,2.04,2.16,shrink util=50 den=0.65 vclk100ns load=50fF,sky130_basic_priority_s1
-priority,basic,55,success,3274.39,5607.88,0.690986,0,998,0.0,1.42875,2.0,2.16,shrinkup util=55 den=0.65 vclk100ns load=50fF,sky130_basic_priority_s1
-priority,basic,60,success,3274.39,5172.46,0.74867,0,998,0.0,1.57867,2.08,2.24,shrinkup util=60 den=0.65 vclk100ns load=50fF,sky130_basic_priority_s1
-priority,basic,65,success,3274.39,4785.84,0.808366,0,998,0.0,1.53209,2.16,2.28,shrinkup util=65 den=0.65 vclk100ns load=50fF,sky130_basic_priority_s1
-priority,basic,70,success,3274.39,4414.23,0.872166,0,998,0.0,1.64408,2.12,2.28,shrinkup util=70 den=0.65 vclk100ns load=50fF,sky130_basic_priority_s1
-priority,basic,71,success,3274.39,4384.2,0.878139,0,998,0.0,1.61306,2.08,2.2,pin util=71 den=0.65 vclk100ns load=50fF,sky130_basic_priority_s1
-priority,basic,72,success,3274.39,4354.18,0.884195,0,998,0.0,1.61061,2.12,2.24,pin util=72 den=0.65 vclk100ns load=50fF,sky130_basic_priority_s1
-priority,basic,73,fail,,,,,,,,,,flow_failed,
-priority,basic,74,fail,,,,,,,,,,flow_failed,
-priority,basic,75,fail,,,,,,,,,,flow_failed,
-priority,full,30,success,2711.35,8720.86,0.384935,0,667,0.26687,0.91196,1.68,2.04,shrink util=30 den=0.65 vclk100ns load=50fF,sky130_full_priority_s1
-priority,full,35,success,2711.35,7369.57,0.45399,0,667,0.26687,1.01778,1.68,2.0,shrink util=35 den=0.65 vclk100ns load=50fF,sky130_full_priority_s1
-priority,full,40,success,2711.35,6458.69,0.513754,0,667,0.26687,1.08457,1.72,1.96,shrink util=40 den=0.65 vclk100ns load=50fF,sky130_full_priority_s1
-priority,full,45,success,2711.35,5641.66,0.587048,0,667,0.26687,1.14781,1.76,1.92,shrink util=45 den=0.65 vclk100ns load=50fF,sky130_full_priority_s1
-priority,full,50,success,2711.35,5172.46,0.639816,0,667,0.26687,1.28178,1.76,2.0,shrink util=50 den=0.65 vclk100ns load=50fF,sky130_full_priority_s1
-priority,full,55,success,2711.35,4723.28,0.699868,0,667,0.26687,1.22098,1.8,1.96,shrinkup util=55 den=0.65 vclk100ns load=50fF,sky130_full_priority_s1
-priority,full,60,success,2711.35,4354.18,0.754885,0,667,0.26687,1.32449,1.84,2.08,shrinkup util=60 den=0.65 vclk100ns load=50fF,sky130_full_priority_s1
-priority,full,65,success,2711.35,4000.09,0.821082,0,667,0.26687,1.27303,1.88,2.0,shrinkup util=65 den=0.65 vclk100ns load=50fF,sky130_full_priority_s1
-priority,full,70,success,2711.35,3688.54,0.889756,0,667,0.26687,1.37136,1.88,2.08,shrinkup util=70 den=0.65 vclk100ns load=50fF,sky130_full_priority_s1
-priority,full,71,success,2711.35,3661.01,0.896446,0,667,0.26687,1.36379,1.88,2.04,pin util=71 den=0.65 vclk100ns load=50fF,sky130_full_priority_s1
-priority,full,72,fail,,,,,,,,,,flow_failed,
-priority,full,73,fail,,,,,,,,,,flow_failed,
-priority,full,74,fail,,,,,,,,,,flow_failed,
-priority,full,75,fail,,,,,,,,,,flow_failed,
-voter,basic,30,success,80378.339,265800,0.333578,0,15255,0.18017,0.84145,1.56,2.24,shrink util=30 den=0.65 vclk100ns load=50fF,sky130_basic_voter_s1
-voter,basic,35,success,80378.339,227718,0.386346,0,15242,0.18016,0.90539,1.6,2.12,shrink util=35 den=0.65 vclk100ns load=50fF,sky130_basic_voter_s1
-voter,basic,40,success,80378.339,199656,0.438229,0,15226,0.18017,0.96414,1.6,2.24,shrink util=40 den=0.65 vclk100ns load=50fF,sky130_basic_voter_s1
-voter,basic,45,success,80378.339,176692,0.49289,0,15222,0.18017,1.01633,1.64,2.24,shrink util=45 den=0.65 vclk100ns load=50fF,sky130_basic_voter_s1
-voter,basic,50,success,80378.339,158927,0.545922,0,15225,0.18017,1.0784,1.64,2.2,shrink util=50 den=0.65 vclk100ns load=50fF,sky130_basic_voter_s1
-voter,basic,55,success,80378.339,144351,0.599549,0,15223,0.18017,1.10149,1.68,2.16,shrinkup util=55 den=0.65 vclk100ns load=50fF,sky130_basic_voter_s1
-voter,basic,60,success,80378.339,132129,0.6537,0,15228,0.18017,1.15781,1.72,2.16,shrinkup util=60 den=0.65 vclk100ns load=50fF,sky130_basic_voter_s1
-voter,basic,65,success,80378.339,122197,0.705521,0,15229,0.18017,1.18728,1.76,2.16,shrinkup util=65 den=0.65 vclk100ns load=50fF,sky130_basic_voter_s1
-voter,basic,70,success,80378.339,113115,0.760854,0,15232,0.18017,1.24152,1.8,2.16,pin util=70 den=0.65 vclk100ns load=50fF,sky130_basic_voter_s1
-voter,basic,80,success,80378.339,98994.9,0.866557,0,15227,0.18017,1.27013,1.84,2.32,pin util=80 den=0.65 vclk100ns load=50fF,sky130_basic_voter_s1
-voter,basic,85,success,80378.339,93469.6,0.917448,0,15231,0.18017,1.2864,1.84,2.28,pin2 util=85 den=0.65 vclk100ns load=50fF,sky130_basic_voter_s1
-voter,basic,90,fail,,,,,,,,,,[ERROR GPL-0301] Utilization 100.217 % exceeds 100%.,
-voter,full,30,success,73482.976,243452,0.334061,0,12545,0.3532,0.79708,1.48,2.04,shrink util=30 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1
-voter,full,35,success,73482.976,207906,0.38859,0,12537,0.3532,0.85988,1.48,2.16,shrink util=35 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1
-voter,full,40,success,73482.976,181524,0.442087,0,12530,0.3532,0.91511,1.52,2.28,shrink util=40 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1
-voter,full,45,success,73482.976,161303,0.495893,0,12531,0.3532,0.9511,1.56,2.08,shrink util=45 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1
-voter,full,50,success,73482.976,145740,0.546609,0,12522,0.3532,0.99487,1.56,2.16,shrink util=50 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1
-voter,full,55,success,73482.976,131963,0.602082,0,12519,0.3532,1.05311,1.56,2.04,shrinkup util=55 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1
-voter,full,60,success,73482.976,121557,0.652287,0,12519,0.3532,1.0756,1.6,2.08,shrinkup util=60 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1
-voter,full,65,success,73482.976,111432,0.710218,0,12528,0.3532,1.13788,1.64,2.24,pin util=65 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1
-voter,full,70,success,73482.976,103792,0.761121,0,12525,0.3532,1.17236,1.68,2.12,shrinkup util=70 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1
-voter,full,75,success,73482.976,96850.4,0.814355,0,12526,0.3532,1.19066,1.68,2.12,shrinkup util=75 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1
-voter,full,80,success,73482.976,90561.9,0.869384,0,12521,0.3532,1.19441,1.72,2.12,pin util=80 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1
-voter,full,85,success,73482.976,85414.4,0.921469,0,12525,0.3532,1.21034,1.72,2.16,pin util=85 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1
-voter,full,90,fail,,,,,,,,,,[ERROR PPL-0024] Number of IO pins (1003) exceeds maximum number of available positions (985). Increase the die perimeter from 1150.96um to 1364.08um.,
+design,lib,util_asked,status,area_logic,area_layout,eff_util,drc_errors,cells_stdcell,composite_share,pin_density,pin_density_p95,pin_density_max,notes,run_id,density_xform
+priority,basic,30,success,3274.39,10462.5,0.37802,0,998,0.0,1.04277,1.88,2.12,shrink util=30 den=0.65 vclk100ns load=50fF,sky130_basic_priority_s1,legacy
+priority,basic,35,success,3274.39,8891.03,0.440895,0,998,0.0,1.1144,1.96,2.28,shrink util=35 den=0.65 vclk100ns load=50fF,sky130_basic_priority_s1,legacy
+priority,basic,40,success,3274.39,7807.49,0.501122,0,998,0.0,1.23602,2.0,2.2,shrink util=40 den=0.65 vclk100ns load=50fF,sky130_basic_priority_s1,legacy
+priority,basic,45,success,3274.39,6906.62,0.565399,0,998,0.0,1.34222,1.96,2.2,shrink util=45 den=0.65 vclk100ns load=50fF,sky130_basic_priority_s1,legacy
+priority,basic,50,success,3274.39,6349.84,0.611232,0,998,0.0,1.35391,2.04,2.16,shrink util=50 den=0.65 vclk100ns load=50fF,sky130_basic_priority_s1,legacy
+priority,basic,55,success,3274.39,5607.88,0.690986,0,998,0.0,1.42875,2.0,2.16,shrinkup util=55 den=0.65 vclk100ns load=50fF,sky130_basic_priority_s1,legacy
+priority,basic,60,success,3274.39,5172.46,0.74867,0,998,0.0,1.57867,2.08,2.24,shrinkup util=60 den=0.65 vclk100ns load=50fF,sky130_basic_priority_s1,legacy
+priority,basic,65,success,3274.39,4785.84,0.808366,0,998,0.0,1.53209,2.16,2.28,shrinkup util=65 den=0.65 vclk100ns load=50fF,sky130_basic_priority_s1,legacy
+priority,basic,70,success,3274.39,4414.23,0.872166,0,998,0.0,1.64408,2.12,2.28,shrinkup util=70 den=0.65 vclk100ns load=50fF,sky130_basic_priority_s1,legacy
+priority,basic,71,success,3274.39,4384.2,0.878139,0,998,0.0,1.61306,2.08,2.2,pin util=71 den=0.65 vclk100ns load=50fF,sky130_basic_priority_s1,legacy
+priority,basic,72,success,3274.39,4354.18,0.884195,0,998,0.0,1.6106,2.08,2.16,pin util=72 den=0.65 vclk100ns load=50fF,sky130_basic_priority_s1,fixed
+priority,basic,73,fail,,,,,,,,,,flow_failed,,legacy
+priority,basic,74,fail,,,,,,,,,,flow_failed,,legacy
+priority,basic,75,fail,,,,,,,,,,flow_failed,,legacy
+priority,full,30,success,2711.35,8720.86,0.384935,0,667,0.26687,0.91196,1.68,2.04,shrink util=30 den=0.65 vclk100ns load=50fF,sky130_full_priority_s1,legacy
+priority,full,35,success,2711.35,7369.57,0.45399,0,667,0.26687,1.01778,1.68,2.0,shrink util=35 den=0.65 vclk100ns load=50fF,sky130_full_priority_s1,legacy
+priority,full,40,success,2711.35,6458.69,0.513754,0,667,0.26687,1.08457,1.72,1.96,shrink util=40 den=0.65 vclk100ns load=50fF,sky130_full_priority_s1,legacy
+priority,full,45,success,2711.35,5641.66,0.587048,0,667,0.26687,1.14781,1.76,1.92,shrink util=45 den=0.65 vclk100ns load=50fF,sky130_full_priority_s1,legacy
+priority,full,50,success,2711.35,5172.46,0.639816,0,667,0.26687,1.28178,1.76,2.0,shrink util=50 den=0.65 vclk100ns load=50fF,sky130_full_priority_s1,legacy
+priority,full,55,success,2711.35,4723.28,0.699868,0,667,0.26687,1.22098,1.8,1.96,shrinkup util=55 den=0.65 vclk100ns load=50fF,sky130_full_priority_s1,legacy
+priority,full,60,success,2711.35,4354.18,0.754885,0,667,0.26687,1.32449,1.84,2.08,shrinkup util=60 den=0.65 vclk100ns load=50fF,sky130_full_priority_s1,legacy
+priority,full,65,success,2711.35,4000.09,0.821082,0,667,0.26687,1.27303,1.88,2.0,shrinkup util=65 den=0.65 vclk100ns load=50fF,sky130_full_priority_s1,legacy
+priority,full,70,success,2711.35,3688.54,0.889756,0,667,0.26687,1.37136,1.88,2.08,shrinkup util=70 den=0.65 vclk100ns load=50fF,sky130_full_priority_s1,legacy
+priority,full,71,success,2711.35,3661.01,0.896446,0,667,0.26687,1.3638,1.88,2.04,pin util=71 den=0.65 vclk100ns load=50fF,sky130_full_priority_s1,fixed
+priority,full,72,fail,,,,,,,,,,flow_failed,,legacy
+priority,full,73,fail,,,,,,,,,,flow_failed,,legacy
+priority,full,74,fail,,,,,,,,,,flow_failed,,legacy
+priority,full,75,fail,,,,,,,,,,flow_failed,,legacy
+voter,basic,30,success,80378.339,265800,0.333578,0,15255,0.18017,0.84145,1.56,2.24,shrink util=30 den=0.65 vclk100ns load=50fF,sky130_basic_voter_s1,legacy
+voter,basic,35,success,80378.339,227718,0.386346,0,15242,0.18016,0.90539,1.6,2.12,shrink util=35 den=0.65 vclk100ns load=50fF,sky130_basic_voter_s1,legacy
+voter,basic,40,success,80378.339,199656,0.438229,0,15226,0.18017,0.96414,1.6,2.24,shrink util=40 den=0.65 vclk100ns load=50fF,sky130_basic_voter_s1,legacy
+voter,basic,45,success,80378.339,176692,0.49289,0,15222,0.18017,1.01633,1.64,2.24,shrink util=45 den=0.65 vclk100ns load=50fF,sky130_basic_voter_s1,legacy
+voter,basic,50,success,80378.339,158927,0.545922,0,15225,0.18017,1.0784,1.64,2.2,shrink util=50 den=0.65 vclk100ns load=50fF,sky130_basic_voter_s1,legacy
+voter,basic,55,success,80378.339,144351,0.599549,0,15223,0.18017,1.10149,1.68,2.16,shrinkup util=55 den=0.65 vclk100ns load=50fF,sky130_basic_voter_s1,legacy
+voter,basic,60,success,80378.339,132129,0.6537,0,15228,0.18017,1.15781,1.72,2.16,shrinkup util=60 den=0.65 vclk100ns load=50fF,sky130_basic_voter_s1,legacy
+voter,basic,65,success,80378.339,122197,0.705521,0,15229,0.18017,1.18728,1.76,2.16,shrinkup util=65 den=0.65 vclk100ns load=50fF,sky130_basic_voter_s1,legacy
+voter,basic,70,success,80378.339,113115,0.760854,0,15232,0.18017,1.24152,1.8,2.16,pin util=70 den=0.65 vclk100ns load=50fF,sky130_basic_voter_s1,legacy
+voter,basic,80,success,80378.339,98994.9,0.866557,0,15227,0.18017,1.27013,1.84,2.32,pin util=80 den=0.65 vclk100ns load=50fF,sky130_basic_voter_s1,legacy
+voter,basic,85,success,80378.339,93469.6,0.917448,0,15231,0.18017,1.2864,1.84,2.28,pin2 util=85 den=0.65 vclk100ns load=50fF,sky130_basic_voter_s1,fixed
+voter,basic,90,fail,,,,,,,,,,[ERROR GPL-0301] Utilization 100.217 % exceeds 100%.,,legacy
+voter,full,30,success,73482.976,243452,0.334061,0,12545,0.3532,0.79708,1.48,2.04,shrink util=30 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1,legacy
+voter,full,35,success,73482.976,207906,0.38859,0,12537,0.3532,0.85988,1.48,2.16,shrink util=35 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1,legacy
+voter,full,40,success,73482.976,181524,0.442087,0,12530,0.3532,0.91511,1.52,2.28,shrink util=40 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1,legacy
+voter,full,45,success,73482.976,161303,0.495893,0,12531,0.3532,0.9511,1.56,2.08,shrink util=45 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1,legacy
+voter,full,50,success,73482.976,145740,0.546609,0,12522,0.3532,0.99487,1.56,2.16,shrink util=50 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1,legacy
+voter,full,55,success,73482.976,131963,0.602082,0,12519,0.3532,1.05311,1.56,2.04,shrinkup util=55 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1,legacy
+voter,full,60,success,73482.976,121557,0.652287,0,12519,0.3532,1.0756,1.6,2.08,shrinkup util=60 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1,legacy
+voter,full,65,success,73482.976,111432,0.710218,0,12528,0.3532,1.13788,1.64,2.24,pin util=65 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1,legacy
+voter,full,70,success,73482.976,103792,0.761121,0,12525,0.3532,1.17236,1.68,2.12,shrinkup util=70 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1,legacy
+voter,full,75,success,73482.976,96850.4,0.814355,0,12526,0.3532,1.19066,1.68,2.12,shrinkup util=75 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1,legacy
+voter,full,80,success,73482.976,90561.9,0.869384,0,12521,0.3532,1.19441,1.72,2.12,pin util=80 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1,legacy
+voter,full,85,success,73482.976,85414.4,0.921469,0,12525,0.3532,1.2103,1.72,2.12,pin util=85 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1,fixed
+voter,full,90,fail,,,,,,,,,,[ERROR PPL-0024] Number of IO pins (1003) exceeds maximum number of available positions (985). Increase the die perimeter from 1150.96um to 1364.08um.,,legacy

@@ -1,0 +1,70 @@
+name: bgroup-synth17
+# 17 个 EPFL 设计 × 3 套库，只做到综合（1_1_yosys），拿到逻辑面积与复合单元占比。
+# 目的：在跑昂贵的 APR 之前先回答"哪些设计的映射器真的会用复合单元"，
+# 以及给出 17 个设计的 Δ逻辑 分布（不是 2 个设计的点估计）。
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/bgroup-synth17.yml'
+
+jobs:
+  synth:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        design: [adder128, bar, cavlc, div, hyp, i2c, int2float, log2, max,
+                 mem_ctrl, multiplier, priority, router, sin, sqrt, square, voter]
+    env:
+      DESIGN: ${{ matrix.design }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker pull openroad/orfs:latest
+
+      - name: synth x3 libs
+        run: |
+          mkdir -p out
+          docker run --rm -e DESIGN \
+            -v $PWD:/work -v $PWD/out:/out openroad/orfs:latest bash -lc '
+            set -e
+            BINS=$(ls -d /OpenROAD-flow-scripts/tools/install/*/bin 2>/dev/null | tr "\n" ":")
+            export PATH="${BINS}${PATH}"
+            F=/OpenROAD-flow-scripts/flow
+            P=$F/platforms/sky130hd
+            LIBF=$P/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+            CLEF=$P/lef/sky130_fd_sc_hd_merged.lef
+            cp $LIBF /tmp/lib.orig
+            cp $CLEF /tmp/lef.orig
+            cd $F
+            mkdir -p designs/sky130hd/$DESIGN
+            cp /work/designs/$DESIGN/config.mk /work/designs/$DESIGN/constraint.sdc designs/sky130hd/$DESIGN/
+            for PRESET in basic full-lite full; do
+              cp /tmp/lib.orig $LIBF
+              cp /tmp/lef.orig $CLEF
+              if [ "$PRESET" != "full" ]; then
+                python3 /work/tools/trim_lib.py --lib $LIBF --lef $CLEF --preset "$PRESET" \
+                  --outdir /tmp/trim --json /tmp/trim/trim_report.json >/dev/null
+                cp /tmp/trim/sky130_fd_sc_hd__tt_025C_1v80.lib $LIBF
+                cp /tmp/trim/sky130_fd_sc_hd_merged.lef $CLEF
+              fi
+              rm -rf results/sky130hd/$DESIGN
+              echo "=== synth $DESIGN / $PRESET"
+              make DESIGN_CONFIG=./designs/sky130hd/$DESIGN/config.mk \
+                   ./results/sky130hd/$DESIGN/base/1_1_yosys.v > /tmp/syn.log 2>&1 \
+                || { echo "SYNTH_FAILED $PRESET"; tail -15 /tmp/syn.log; \
+                     python3 /work/tools/synth_row.py --design "$DESIGN" --lib "$PRESET" \
+                       --status fail --out /out/synth.csv; continue; }
+              python3 /work/tools/synth_row.py --design "$DESIGN" --lib "$PRESET" \
+                --netlist results/sky130hd/$DESIGN/base/1_1_yosys.v --out /out/synth.csv
+            done
+          '
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synth17-${{ matrix.design }}
+          path: out/synth.csv
+          if-no-files-found: warn
