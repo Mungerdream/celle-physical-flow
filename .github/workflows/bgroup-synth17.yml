@@ -58,7 +58,7 @@ jobs:
                      python3 /work/tools/synth_row.py --design "$DESIGN" --lib "$PRESET" \
                        --status fail --out /out/synth.csv; continue; }
               python3 /work/tools/synth_row.py --design "$DESIGN" --lib "$PRESET" \
-                --netlist results/sky130hd/$DESIGN/base/1_1_yosys.v --out /out/synth.csv
+                --netlist ./results/sky130hd/$DESIGN/base/1_2_yosys.v --out /out/synth.csv
             done
           '
 
