@@ -1,0 +1,33 @@
+design,lib,util,status,core_area_um2,inst_util_pct,reason
+log2,basic,68,ok,204999.11,70.1,
+log2,basic,76,ok,183473.47,78.0,
+log2,basic,84,ok,165548.77,86.0,
+log2,basic,88,fail,,,ERROR GPL-0301
+log2,full,68,ok,174013.14,71.8,
+log2,full,76,ok,154948.61,80.1,
+log2,full,84,ok,140216.98,87.9,
+log2,full,88,ok,133960.98,91.6,
+mem_ctrl,full,68,fail,,,ERROR PPL-0024
+mem_ctrl,full,76,fail,,,ERROR PPL-0024
+mem_ctrl,full,84,fail,,,ERROR PPL-0024
+mem_ctrl,full,88,fail,,,ERROR PPL-0024
+mem_ctrl,basic,68,fail,,,ERROR PPL-0024
+mem_ctrl,basic,76,fail,,,ERROR PPL-0024
+mem_ctrl,basic,84,fail,,,ERROR PPL-0024
+mem_ctrl,basic,88,fail,,,ERROR PPL-0024
+sin,basic,68,ok,38827.24,71.0,
+sin,basic,76,ok,34713.29,79.2,
+sin,basic,84,ok,31555.26,86.8,
+sin,basic,88,fail,,,ERROR GPL-0301
+sin,full,68,ok,33783.65,71.5,
+sin,full,76,ok,30509.26,78.6,
+sin,full,84,ok,27176.06,88.0,
+sin,full,88,fail,,,ERROR GPL-0301
+square,basic,68,ok,138172.52,70.7,
+square,basic,76,ok,123958.89,78.5,
+square,basic,84,ok,112499.15,86.3,
+square,basic,88,ok,107202.82,90.4,
+square,full,68,ok,127519.80,70.7,
+square,full,76,ok,113114.74,79.4,
+square,full,84,ok,102326.89,87.5,
+square,full,88,ok,98275.50,91.0,

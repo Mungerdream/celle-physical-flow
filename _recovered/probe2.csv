@@ -1,0 +1,11 @@
+design,lib,util,status,core_area_um2,inst_util_pct,reason
+mem_ctrl,full,40,fail,,,ERROR PPL-0024
+mem_ctrl,full,52,fail,,,ERROR PPL-0024
+mem_ctrl,full,60,fail,,,ERROR PPL-0024
+mem_ctrl,basic,40,ok,501956.42,42.6,
+mem_ctrl,basic,52,fail,,,ERROR PPL-0024
+mem_ctrl,basic,60,fail,,,ERROR PPL-0024
+log2,full,89,fail,,,ERROR GPL-0301
+log2,full,90,fail,,,ERROR GPL-0301
+log2,full,91,fail,,,ERROR GPL-0301
+log2,full,92,fail,,,ERROR GPL-0301
