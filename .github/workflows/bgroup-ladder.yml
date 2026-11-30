@@ -64,7 +64,8 @@ jobs:
                      > /tmp/make_$U.log 2>&1; then
                 WHY=$(grep -o "GPL-0301\|PPL-0024\|RSZ-\|DPL-0033\|GRT-0\|detailed route" /tmp/make_$U.log | head -1)
                 echo "FAIL util=$U reason=${WHY:-unknown}"
-                tail -4 /tmp/make_$U.log
+                cp /tmp/make_$U.log /out/make_u$U.log
+                grep -n -i "error\|RSZ-\|GPL-\|PPL-\|DPL-\|GRT-" /tmp/make_$U.log | tail -18
                 python3 /work/tools/collect.py --rundir /out --design "$DESIGN" --lib "$PRESET" \
                   --seed 1 --pdk sky130 --csv /out/runs.csv --status fail \
                   --notes "ladder u=$U ${WHY:-unknown}"
@@ -104,4 +105,5 @@ jobs:
             out/runs.csv
             out/density.json
             out/orient_check.json
+            out/make_u*.log
           if-no-files-found: warn
