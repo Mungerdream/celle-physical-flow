@@ -59,6 +59,7 @@ jobs:
           '
 
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: always()
         with:
           name: synth17-${{ matrix.design }}

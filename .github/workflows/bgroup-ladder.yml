@@ -99,6 +99,7 @@ jobs:
           '
 
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: always() && contains(github.event.inputs.designs, matrix.design) && contains(github.event.inputs.libs, matrix.lib)
         with:
           name: ladder-${{ matrix.design }}-${{ matrix.lib }}
