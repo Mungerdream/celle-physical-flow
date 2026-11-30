@@ -1,0 +1,15 @@
+run_id,design,pdk,lib,seed,area_logic,area_layout,util,wirelen,cong,wns,cells,pin_density,status,script_ver,area_die,tns,drc_errors,cells_stdcell,area_logic_synth,n_insts_def,grid_um,pin_density_p95,pin_density_max,variant,notes,grt_wirelength,def_rows_bbox_um2,netlist_cells,check_components_eq_netlist,rows_area_um2,check_core_area_delta_pct
+sky130_full_cavlc_s1,cavlc,sky130,full,1,2691.331,4143.97,0.641002,11422,0,97.3711,1063,,success,tools-0.1,4757.55,0,0,554,2691.331,1063,,,,base,ladder u=60 den=0.65 vclk100ns load=50fF,,,554,True,4143.97,0.0
+sky130_full_cavlc_s1,cavlc,sky130,full,1,2691.331,3716.06,0.714141,11199,0,97.4059,1007,,success,tools-0.1,4213.31,0,0,554,2691.331,1007,,,,base,ladder u=68 den=0.65 vclk100ns load=50fF,,,554,True,3716.06,0.0
+sky130_full_cavlc_s1,cavlc,sky130,full,1,2691.331,3468.33,0.76443,10738,0,97.4453,919,,success,tools-0.1,3986.66,0,0,554,2691.331,919,,,,base,ladder u=72 den=0.65 vclk100ns load=50fF,,,554,True,3468.33,-0.0
+sky130_full_cavlc_s1,cavlc,sky130,full,1,2691.331,3363.23,0.788318,10685,0,97.4645,935,,success,tools-0.1,3783.48,0,0,554,2691.331,935,,,,base,ladder u=76 den=0.65 vclk100ns load=50fF,,,554,True,3363.23,-0.0
+sky130_full_cavlc_s1,cavlc,sky130,full,1,2691.331,3128,0.8468,10173,0,97.4436,859,,success,tools-0.1,3600,0,0,554,2691.331,859,,,,base,ladder u=80 den=0.65 vclk100ns load=50fF,,,554,True,3128.0,0.0
+sky130_full_cavlc_s1,cavlc,sky130,full,1,2691.331,3052.93,0.867623,10189,0,97.4754,822,,success,tools-0.1,3434.55,0,0,554,2691.331,822,,,,base,ladder u=84 den=0.65 vclk100ns load=50fF,,,554,True,3052.93,-0.0
+sky130_full_cavlc_s1,cavlc,sky130,full,1,,,,,,,,,fail,tools-0.1,,,,,,,,,,,ladder u=88 RSZ-,,,,,,
+sky130_basic_cavlc_s1,cavlc,sky130,basic,1,3310.675,5204.99,0.623317,12776,0,96.9141,1430,,success,tools-0.1,5818.64,0,0,761,3310.675,1430,,,,base,ladder u=60 den=0.65 vclk100ns load=50fF,,,761,True,5204.99,0.0
+sky130_basic_cavlc_s1,cavlc,sky130,basic,1,3310.675,4692,0.688,12490,0,96.9736,1331,,success,tools-0.1,5151.65,0,0,762,3310.675,1331,,,,base,ladder u=68 den=0.65 vclk100ns load=50fF,,,762,True,4692.0,0.0
+sky130_basic_cavlc_s1,cavlc,sky130,basic,1,3310.675,4384.2,0.734874,12121,0,97.034,1270,,success,tools-0.1,4873.44,0,0,761,3310.675,1270,,,,base,ladder u=72 den=0.65 vclk100ns load=50fF,,,761,True,4384.2,0.0
+sky130_basic_cavlc_s1,cavlc,sky130,basic,1,3310.675,4086.42,0.787814,12107,0,97.1446,1217,,success,tools-0.1,4624,0,0,761,3310.675,1217,,,,base,ladder u=76 den=0.65 vclk100ns load=50fF,,,761,True,4086.42,-0.0
+sky130_basic_cavlc_s1,cavlc,sky130,basic,1,3310.675,4000.09,0.804817,11774,0,96.7227,1170,,success,tools-0.1,4399.67,0,0,761,3310.675,1170,,,,base,ladder u=80 den=0.65 vclk100ns load=50fF,,,761,True,4000.09,-0.0
+sky130_basic_cavlc_s1,cavlc,sky130,basic,1,,,,,,,,,fail,tools-0.1,,,,,,,,,,,ladder u=84 RSZ-,,,,,,
+sky130_basic_cavlc_s1,cavlc,sky130,basic,1,,,,,,,,,fail,tools-0.1,,,,,,,,,,,ladder u=88 RSZ-,,,,,,
