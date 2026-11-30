@@ -52,6 +52,13 @@ voter,full,75,success,73482.976,96850.4,0.814355,0,12526,0.3532,1.19066,1.68,2.1
 voter,full,80,success,73482.976,90561.9,0.869384,0,12521,0.3532,1.19441,1.72,2.12,pin util=80 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1,legacy,,,,,,,,,,,,,,,,,,,,
 voter,full,85,success,73482.976,85414.4,0.921469,0,12525,0.3532,1.2103,1.72,2.12,pin util=85 den=0.65 vclk100ns load=50fF,sky130_full_voter_s1,fixed,,,,,,,,,,,,,,,,,,,,
 voter,full,90,fail,,,,,,,,,,[ERROR PPL-0024] Number of IO pins (1003) exceeds maximum number of available positions (985). Increase the die perimeter from 1150.96um to 1364.08um.,,legacy,,,,,,,,,,,,,,,,,,,,
+i2c,basic,,success,5606.627,8891.03,,0,1601,,,,,ladder u=60 den=0.65 vclk100ns load=50fF,sky130_basic_i2c_s1,,sky130,1,0.726569,20484,0,97.4968,2640,tools-0.1,9734.78,0,5606.627,2640,,base,,,1601,True,8891.03,-0.0
+i2c,basic,,success,5606.627,7847.53,,0,1602,,,,,ladder u=68 den=0.65 vclk100ns load=50fF,sky130_basic_i2c_s1,,sky130,1,0.822704,20323,0,97.5215,2338,tools-0.1,8611.84,0,5606.627,2338,,base,,,1602,True,7847.53,-0.0
+i2c,basic,,success,5606.627,7408.36,,0,1600,,,,,ladder u=72 den=0.65 vclk100ns load=50fF,sky130_basic_i2c_s1,,sky130,1,0.869954,19473,0,97.5609,2248,tools-0.1,8144.16,0,5606.627,2248,,base,,,1600,True,7408.36,-0.0
+i2c,basic,,fail,,,,,,,,,,ladder u=76 RSZ-,sky130_basic_i2c_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
+i2c,basic,,fail,,,,,,,,,,ladder u=80 RSZ-,sky130_basic_i2c_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
+i2c,basic,,fail,,,,,,,,,,ladder u=84 RSZ-,sky130_basic_i2c_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
+i2c,basic,,fail,,,,,,,,,,ladder u=88 RSZ-,sky130_basic_i2c_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
 i2c,full,,success,4349.171,6906.62,,0,1085,,,,,ladder u=60 den=0.65 vclk100ns load=50fF,sky130_full_i2c_s1,,sky130,1,0.752174,19757,0,97.0352,1827,tools-0.1,7593.38,0,4349.171,1827,,base,,,1085,True,6906.62,0.0
 i2c,full,,fail,,,,,,,,,,ladder u=68 RSZ-,sky130_full_i2c_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
 i2c,full,,fail,,,,,,,,,,ladder u=72 RSZ-,sky130_full_i2c_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
@@ -87,6 +94,13 @@ max,full,,fail,,,,,,,,,,ladder u=76 RSZ-,sky130_full_max_s1,,sky130,1,,,,,,tools
 max,full,,fail,,,,,,,,,,ladder u=80 RSZ-,sky130_full_max_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
 max,full,,fail,,,,,,,,,,ladder u=84 RSZ-,sky130_full_max_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
 max,full,,fail,,,,,,,,,,ladder u=88 RSZ-,sky130_full_max_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
+priority,basic,,success,3274.39,5172.46,,0,998,,,,,ladder u=60 den=0.65 vclk100ns load=50fF,sky130_basic_priority_s1,,sky130,1,0.74867,6775,0,87.4769,1588,tools-0.1,5757.02,0,3274.39,1588,,base,,,998,True,5172.46,0.0
+priority,basic,,success,3274.39,4504.32,,0,998,,,,,ladder u=68 den=0.65 vclk100ns load=50fF,sky130_basic_priority_s1,,sky130,1,0.854722,6690,0,87.524,1398,tools-0.1,5096.53,0,3274.39,1398,,base,,,998,True,4504.32,0.0
+priority,basic,,success,3274.39,4354.18,,0,998,,,,,ladder u=72 den=0.65 vclk100ns load=50fF,sky130_basic_priority_s1,,sky130,1,0.884195,6792,0,87.4239,1332,tools-0.1,4821.22,0,3274.39,1332,,base,,,998,True,4354.18,-0.0
+priority,basic,,fail,,,,,,,,,,ladder u=76 RSZ-,sky130_basic_priority_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
+priority,basic,,fail,,,,,,,,,,ladder u=80 RSZ-,sky130_basic_priority_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
+priority,basic,,fail,,,,,,,,,,ladder u=84 RSZ-,sky130_basic_priority_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
+priority,basic,,fail,,,,,,,,,,ladder u=88 RSZ-,sky130_basic_priority_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
 priority,full,,success,2711.35,4354.18,,0,667,,,,,ladder u=60 den=0.65 vclk100ns load=50fF,sky130_full_priority_s1,,sky130,1,0.754885,6255,0,89.6285,1117,tools-0.1,4791.41,0,2711.35,1117,,base,,,667,True,4354.18,-0.0
 priority,full,,success,2711.35,3743.59,,0,667,,,,,ladder u=68 den=0.65 vclk100ns load=50fF,sky130_full_priority_s1,,sky130,1,0.876671,6502,0,89.4814,971,tools-0.1,4243.87,0,2711.35,971,,base,,,667,True,3743.59,0.0
 priority,full,,fail,,,,,,,,,,ladder u=72 RSZ-,sky130_full_priority_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
@@ -97,3 +111,40 @@ priority,full,,fail,,,,,,,,,,ladder u=88 RSZ-,sky130_full_priority_s1,,sky130,1,
 priority,full,,success,2711.35,3688.54,,0,667,,,,,ladder u=70 den=0.65 vclk100ns load=50fF,sky130_full_priority_s1,,sky130,1,0.889756,6457,0,89.5361,941,tools-0.1,4126.14,0,2711.35,941,,base,,,667,True,3688.54,-0.0
 priority,full,,success,2711.35,3661.01,,0,667,,,,,ladder u=71 den=0.65 vclk100ns load=50fF,sky130_full_priority_s1,,sky130,1,0.896446,6326,0,89.4746,933,tools-0.1,4069.8,0,2711.35,933,,base,,,667,True,3661.01,0.0
 priority,full,,fail,,,,,,,,,,ladder u=72 RSZ-,sky130_full_priority_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
+int2float,basic,,success,1048.506,1350.04,,0,266,,,,,ladder u=70 den=0.65 vclk100ns load=50fF,sky130_basic_int2float_s1,,sky130,1,0.787766,2708,0,98.129,423,tools-0.1,1656.49,0,1048.506,423,,base,,,266,True,1350.04,0.0
+int2float,basic,,success,1048.506,1333.78,,0,266,,,,,ladder u=72 den=0.65 vclk100ns load=50fF,sky130_basic_int2float_s1,,sky130,1,0.797373,2680,0,98.1143,406,tools-0.1,1612.83,0,1048.506,406,,base,,,266,True,1333.78,-0.0
+int2float,basic,,success,1048.506,1317.51,,0,266,,,,,ladder u=74 den=0.65 vclk100ns load=50fF,sky130_basic_int2float_s1,,sky130,1,0.807217,2699,0,98.1046,407,tools-0.1,1571.33,0,1048.506,407,,base,,,266,True,1317.51,0.0
+int2float,basic,,success,1048.506,1284.98,,0,266,,,,,ladder u=76 den=0.65 vclk100ns load=50fF,sky130_basic_int2float_s1,,sky130,1,0.827653,2720,0,98.0942,402,tools-0.1,1532.33,0,1048.506,402,,base,,,266,True,1284.98,0.0
+int2float,basic,,fail,,,,,,,,,,ladder u=78 ERROR GPL-0301,sky130_basic_int2float_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
+int2float,full,,success,890.854,1141.09,,0,196,,,,,ladder u=70 den=0.65 vclk100ns load=50fF,sky130_full_int2float_s1,,sky130,1,0.792763,2603,0,98.0075,324,tools-0.1,1419.41,0,890.854,324,,base,,,196,True,1141.09,0.0
+int2float,full,,success,890.854,1126.08,,0,196,,,,,ladder u=72 den=0.65 vclk100ns load=50fF,sky130_full_int2float_s1,,sky130,1,0.803333,2582,0,97.9716,306,tools-0.1,1381.98,0,890.854,306,,base,,,196,True,1126.08,0.0
+int2float,full,,success,890.854,1111.07,,0,196,,,,,ladder u=74 den=0.65 vclk100ns load=50fF,sky130_full_int2float_s1,,sky130,1,0.814189,2620,0,97.9833,313,tools-0.1,1346.52,0,890.854,313,,base,,,196,True,1111.07,-0.0
+int2float,full,,fail,,,,,,,,,,ladder u=76 ERROR GPL-0301,sky130_full_int2float_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
+int2float,full,,fail,,,,,,,,,,ladder u=78 ERROR GPL-0301,sky130_full_int2float_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
+cavlc,basic,,success,3310.675,5204.99,,0,761,,,,,ladder u=60 den=0.65 vclk100ns load=50fF,sky130_basic_cavlc_s1,,sky130,1,0.623317,12776,0,96.9141,1430,tools-0.1,5818.64,0,3310.675,1430,,base,,,761,True,5204.99,0.0
+cavlc,basic,,success,3310.675,4692,,0,762,,,,,ladder u=68 den=0.65 vclk100ns load=50fF,sky130_basic_cavlc_s1,,sky130,1,0.688,12490,0,96.9736,1331,tools-0.1,5151.65,0,3310.675,1331,,base,,,762,True,4692.0,0.0
+cavlc,basic,,success,3310.675,4384.2,,0,761,,,,,ladder u=72 den=0.65 vclk100ns load=50fF,sky130_basic_cavlc_s1,,sky130,1,0.734874,12121,0,97.034,1270,tools-0.1,4873.44,0,3310.675,1270,,base,,,761,True,4384.2,0.0
+cavlc,basic,,success,3310.675,4086.42,,0,761,,,,,ladder u=76 den=0.65 vclk100ns load=50fF,sky130_basic_cavlc_s1,,sky130,1,0.787814,12107,0,97.1446,1217,tools-0.1,4624,0,3310.675,1217,,base,,,761,True,4086.42,-0.0
+cavlc,basic,,success,3310.675,4000.09,,0,761,,,,,ladder u=80 den=0.65 vclk100ns load=50fF,sky130_basic_cavlc_s1,,sky130,1,0.804817,11774,0,96.7227,1170,tools-0.1,4399.67,0,3310.675,1170,,base,,,761,True,4000.09,-0.0
+cavlc,basic,,fail,,,,,,,,,,ladder u=84 RSZ-,sky130_basic_cavlc_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
+cavlc,basic,,fail,,,,,,,,,,ladder u=88 RSZ-,sky130_basic_cavlc_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
+i2c,basic,,success,5606.627,8720.86,,0,1599,,,,,ladder u=62 den=0.65 vclk100ns load=50fF,sky130_basic_i2c_s1,,sky130,1,0.739885,20201,0,97.6106,2630,tools-0.1,9427.44,0,5606.627,2630,,base,,,1599,True,8720.86,0.0
+i2c,basic,,success,5606.627,8340.5,,0,1602,,,,,ladder u=64 den=0.65 vclk100ns load=50fF,sky130_basic_i2c_s1,,sky130,1,0.774377,20511,0,97.5051,2509,tools-0.1,9138.4,0,5606.627,2509,,base,,,1601,False,8340.5,-0.0
+i2c,basic,,success,5606.627,8216.63,,0,1599,,,,,ladder u=66 den=0.65 vclk100ns load=50fF,sky130_basic_i2c_s1,,sky130,1,0.784833,20345,0,97.6051,2490,tools-0.1,8867.05,0,5606.627,2490,,base,,,1599,True,8216.63,0.0
+i2c,basic,,success,5606.627,7847.53,,0,1602,,,,,ladder u=68 den=0.65 vclk100ns load=50fF,sky130_basic_i2c_s1,,sky130,1,0.822704,20323,0,97.5215,2338,tools-0.1,8611.84,0,5606.627,2338,,base,,,1602,True,7847.53,-0.0
+i2c,full,,success,4349.171,6794.02,,0,1086,,,,,ladder u=62 den=0.65 vclk100ns load=50fF,sky130_full_i2c_s1,,sky130,1,0.765746,19116,0,97.1204,1803,tools-0.1,7353.92,0,4349.171,1803,,base,,,1086,True,6794.02,-0.0
+i2c,full,,fail,,,,,,,,,,ladder u=64 ERROR PPL-0024,sky130_full_i2c_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
+i2c,full,,success,4349.171,6349.84,,0,1085,,,,,ladder u=66 den=0.65 vclk100ns load=50fF,sky130_full_i2c_s1,,sky130,1,0.814384,18251,0,97.1039,1714,tools-0.1,6918.08,0,4349.171,1714,,base,,,1085,True,6349.84,0.0
+i2c,full,,fail,,,,,,,,,,ladder u=68 ERROR PPL-0024,sky130_full_i2c_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
+max,basic,,success,14627.779,41016.8,,0,4336,,,,,ladder u=35 den=0.65 vclk100ns load=50fF,sky130_basic_max_s1,,sky130,1,0.422091,61536,0,86.8034,9777,tools-0.1,42615.4,0,14627.779,9777,,base,,,4315,False,41016.84,0.0
+max,basic,,success,14627.779,35741.8,,0,4330,,,,,ladder u=40 den=0.65 vclk100ns load=50fF,sky130_basic_max_s1,,sky130,1,0.481551,60975,0,86.8805,9168,tools-0.1,37337.8,0,14627.779,9168,,base,,,4313,False,35741.78,-0.0
+max,basic,,success,14627.779,31799.2,,0,4331,,,,,ladder u=45 den=0.65 vclk100ns load=50fF,sky130_basic_max_s1,,sky130,1,0.540193,60621,0,87.0031,8729,tools-0.1,33231.5,0,14627.779,8729,,base,,,4315,False,31799.25,0.0
+max,basic,,fail,,,,,,,,,,ladder u=50 ERROR PPL-0024,sky130_basic_max_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
+max,full,,success,11980.24,33616,,0,3206,,,,,ladder u=35 den=0.65 vclk100ns load=50fF,sky130_full_max_s1,,sky130,1,0.43332,64257,0,86.9601,7662,tools-0.1,34972.7,0,11980.24,7662,,base,,,3193,False,33615.99,-0.0
+max,full,,fail,,,,,,,,,,ladder u=40 ERROR PPL-0024,sky130_full_max_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
+max,full,,fail,,,,,,,,,,ladder u=45 ERROR PPL-0024,sky130_full_max_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
+max,full,,fail,,,,,,,,,,ladder u=50 ERROR PPL-0024,sky130_full_max_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
+voter,basic,,fail,,,,,,,,,,ladder u=86 ERROR GPL-0301,sky130_basic_voter_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
+voter,basic,,fail,,,,,,,,,,ladder u=87 ERROR GPL-0301,sky130_basic_voter_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
+voter,basic,,fail,,,,,,,,,,ladder u=88 ERROR GPL-0301,sky130_basic_voter_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
+voter,basic,,fail,,,,,,,,,,ladder u=89 ERROR GPL-0301,sky130_basic_voter_s1,,sky130,1,,,,,,tools-0.1,,,,,,,,,,,,
