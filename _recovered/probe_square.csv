@@ -1,0 +1,9 @@
+design,lib,util,status,core_area_um2,inst_util_pct,reason
+square,basic,89,ok,105713.89,91.6,
+square,basic,90,ok,104234.97,92.9,
+square,basic,91,fail,,,ERROR GPL-0301
+square,basic,92,fail,,,ERROR GPL-0301
+square,full,89,ok,96993.02,92.1,
+square,full,90,ok,95576.67,93.5,
+square,full,91,ok,95011.12,94.0,
+square,full,92,fail,,,ERROR GPL-0301
