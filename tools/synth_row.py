@@ -23,7 +23,7 @@ PLAIN = {
     "fill", "tap", "diode", "decap", "conb", "probec", "gray",
 }
 
-CELL_RE = re.compile(r"^\s*cell\s*\(\s*([^\s\)]+)\s*\)\s*\{", re.M)
+CELL_RE = re.compile(r"^\s*cell\s*\(\s*(\"?[^\s\)\"]+\"?)\s*\)\s*\{", re.M)
 AREA_RE = re.compile(r"^\s*area\s*:\s*([0-9.eE+\-]+)\s*;", re.M)
 INST_RE = re.compile(r"^\s{2}([A-Za-z_\\][\w\\\[\]\$\./]*)\s+([A-Za-z_\\][\w\\\[\]\$\./]*)\s*\(", re.M)
 
@@ -41,7 +41,9 @@ def parse_liberty(path):
     areas = {}
     pos = 0
     for m in CELL_RE.finditer(txt):
-        name = m.group(1)
+        name = m.group(1).strip()
+        if name.startswith('"') and name.endswith('"'):
+            name = name[1:-1]
         # find the matching brace for this cell block
         i = m.end() - 1
         depth = 0
@@ -87,7 +89,7 @@ def main():
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
-    row = dict(design=a.design, lib=a.lib, status=a.status, area_logic="", cells="",
+    row = dict(design=a.design, lib=a.lib, status=a.status, area_logic="", cells="", n_lib_cells="",
                composite_insts="", composite_share="", unmapped="", n_cell_types="",
                top10="")
     if a.status == "success" and a.netlist and os.path.exists(a.netlist):
@@ -111,6 +113,9 @@ def main():
         row["composite_share"] = "%.5f" % (ncomp / n) if n else "0"
         row["unmapped"] = ";".join("%s:%d" % kv for kv in sorted(unmapped.items()))[:200]
         row["n_cell_types"] = len(counts)
+        row["n_lib_cells"] = len(areas)
+        if not areas:
+            row["status"] = "lib_parse_empty"
         top = sorted(((c * areas.get(k, 0), k, c) for k, c in counts.items()), reverse=True)[:8]
         row["top10"] = ";".join("%s:%d" % (k, c) for _, k, c in top)
     elif a.status == "success":
