@@ -73,3 +73,29 @@ mem_ctrl 是这类里最极端的：basic 要到 util 40（实例利用率才 42
 
 `bgroup-probe.yml`（只跑到 placement 找终点，省 3—5 倍机时）、`rows_from_logs.py`（配额爆掉时从日志重建行）、
 `eta_from_runs.py`（读 CSV 出 η 与 k）。全部已在真实数据上回归。
+
+## 8. 数据等级（2026-11-30 13:20 UTC 起 Actions 额度耗尽，3 个确认点欠跑）
+
+Actions 从 13:23 起所有作业 **2 秒失败、0 个步骤**（GitHub 状态页全绿，最后一次成功是 13:14），
+是私有仓库 2,000 分钟额度用尽，不是脚本问题。因此：
+
+| 设计 | η | 终点数据来源 |
+|---|---|---|
+| cavlc | 1.266 | ✅ 完整流程，终点两库均 DRC=0 |
+| voter | 1.005 | ✅ 完整流程 |
+| priority | 0.926 | ✅ 完整流程 |
+| int2float | 0.900 | ✅ 完整流程 |
+| log2 | 1.257 | ⚠️ place-only 探针（`make place` 成功，未跑布线） |
+| sin | 1.093 | ⚠️ place-only 探针 |
+| square | 1.066 | ⚠️ place-only 探针（实例利用率 94.0%，布线阶段有反转风险） |
+
+**主干结论建立在 4 个硬点上**（中位 1.066、5>1、k 符号决定 η 符号），3 个探针点只影响精度不影响方向，
+但 square 在 94% 实例利用率下的布线收敛必须验证，否则 η=1.066 可能被推翻。
+
+欠跑清单（额度恢复后一次性执行）：
+```bash
+# 每档约 10—20 分钟（log2/square 较大）
+python tools/gh_api.py --dispatch bgroup-ladder   -f designs=sin,log2,square -f libs=basic,full -f utils=84,88,90,91
+```
+判据：所有终点重跑后 `drc_errors=0`；若 square@90(basic)/91(full) 布线不通，
+则其终点回退到最后一个 DRC=0 的档位，η 需重算。
