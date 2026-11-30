@@ -1,0 +1,97 @@
+name: bgroup-odbdiag2
+# 探针结论（run 46367889111）：
+#  - `openroad -python` → "Error: -python is not supported. For the Python API, install the openroad wheel"
+#  - `import odb` → ModuleNotFoundError：ORFS 镜像里根本没有 Python 绑定
+#  - `-no_init/-exit` 不是这个二进制的选项（它把参数当 cmd_file，打印 usage）
+#  - probe 5 的 read_def 失败是我自己的错：只 read_lef 了 tech lef，没 read 单元 LEF
+# 这一轮走两条 Tcl 路线：(A) read_lef 两份 + read_def (B) 直接打开 ORFS 自己写的 6_final.odb。
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/bgroup-odbdiag2.yml'
+      - 'tools/odb_dump_db.tcl'
+      - 'tools/odb_dump.tcl'
+
+jobs:
+  odbdiag2:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    env:
+      PRESET: basic
+      DESIGN: priority
+      UTIL: 50
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker pull openroad/orfs:latest
+
+      - name: flow + two Tcl dump routes + reconcile
+        run: |
+          mkdir -p out
+          docker run --rm -e PRESET -e DESIGN -e UTIL \
+            -v $PWD:/work -v $PWD/out:/out openroad/orfs:latest bash -lc '
+            set -e
+            BINS=$(ls -d /OpenROAD-flow-scripts/tools/install/*/bin 2>/dev/null | tr "\n" ":")
+            export PATH="${BINS}${PATH}"
+            F=/OpenROAD-flow-scripts/flow
+            P=$F/platforms/sky130hd
+            LIBF=$P/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+            TLEF=$P/lef/sky130_fd_sc_hd.tlef
+            CLEF=$P/lef/sky130_fd_sc_hd_merged.lef
+
+            python3 /work/tools/trim_lib.py --lib $LIBF --lef $CLEF --preset "$PRESET" \
+              --outdir /out/trimmed --json /out/trimmed/trim_report.json
+            cp /out/trimmed/sky130_fd_sc_hd__tt_025C_1v80.lib $P/lib/
+            cp /out/trimmed/sky130_fd_sc_hd_merged.lef $P/lef/
+
+            cd $F
+            mkdir -p designs/sky130hd/$DESIGN
+            cp /work/designs/$DESIGN/config.mk /work/designs/$DESIGN/constraint.sdc designs/sky130hd/$DESIGN/
+            make DESIGN_CONFIG=./designs/sky130hd/$DESIGN/config.mk CORE_UTILIZATION=$UTIL \
+                 > /out/make.log 2>&1 || { echo "FLOW_FAILED"; tail -20 /out/make.log; exit 1; }
+            cp -a results reports logs /out/
+            DEF=$(find /out/results -name 6_final.def | head -1)
+            ODB=$(find /out/results -name 6_final.odb | head -1)
+            echo "DEF=$DEF"; echo "ODB=$ODB"
+            ls -l $ODB 2>&1 || true
+
+            set +e
+            echo "=== route A: read_lef(tech)+read_lef(cells)+read_def"
+            openroad /work/tools/odb_dump.tcl /out/odb_truthA.txt "$DEF" $TLEF $CLEF > /out/dumpA.log 2>&1
+            echo "rcA=$?"; head -20 /out/dumpA.log; ls -l /out/odb_truthA.txt 2>&1; head -2 /out/odb_truthA.txt 2>&1
+            echo "=== route B: open the flow own .odb via -db"
+            if [ -n "$ODB" ]; then
+              openroad -db "$ODB" /work/tools/odb_dump_db.tcl /out/odb_truthB.txt > /out/dumpB.log 2>&1
+              echo "rcB=$?"; head -20 /out/dumpB.log; ls -l /out/odb_truthB.txt 2>&1; head -2 /out/odb_truthB.txt 2>&1
+            fi
+            set -e
+
+            for tag in A B; do
+              T=/out/odb_truth$tag.txt
+              if [ -s "$T" ]; then
+                echo "=== reconcile route $tag"
+                python3 /work/tools/odb_truth_parse.py --txt $T --out /out/odb_truth$tag.json && \
+                python3 /work/tools/check_orient.py --truth /out/odb_truth$tag.json --def "$DEF" \
+                     --lef $TLEF --lef $CLEF --out /out/orient_check$tag.json && \
+                python3 /work/tools/orient_summary.py /out/orient_check$tag.json
+              fi
+            done
+            python3 /work/tools/check_geom.py --def "$DEF" --lef $CLEF --json /out/geom_check.json || true
+          '
+
+      - name: inventory
+        if: always()
+        run: |
+          ls -la out/ | head -30
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: odbdiag2
+          path: |
+            out/odb_truth*.txt
+            out/odb_truth*.json
+            out/orient_check*.json
+            out/dump*.log
+            out/geom_check.json
+          if-no-files-found: warn
