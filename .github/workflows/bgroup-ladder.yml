@@ -62,7 +62,8 @@ jobs:
               echo "=== $DESIGN/$PRESET util=$U"
               if ! make DESIGN_CONFIG=./designs/sky130hd/$DESIGN/config.mk CORE_UTILIZATION=$U \
                      > /tmp/make_$U.log 2>&1; then
-                WHY=$(grep -o "GPL-0301\|PPL-0024\|RSZ-\|DPL-0033\|GRT-0\|detailed route" /tmp/make_$U.log | head -1)
+                WHY=$(grep -o "\[ERROR [A-Z]*-[0-9]*\]" /tmp/make_$U.log | tail -1 | tr -d "[]")
+                [ -z "$WHY" ] && WHY=$(grep -o "GRT-[0-9]*\|DPL-[0-9]*" /tmp/make_$U.log | tail -1)
                 echo "FAIL util=$U reason=${WHY:-unknown}"
                 cp /tmp/make_$U.log /out/make_u$U.log
                 grep -n -i "error\|RSZ-\|GPL-\|PPL-\|DPL-\|GRT-" /tmp/make_$U.log | tail -18
