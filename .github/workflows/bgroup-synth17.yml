@@ -1,12 +1,9 @@
 name: bgroup-synth17
-# 17 个 EPFL 设计 × 3 套库，只做到综合（1_1_yosys），拿到逻辑面积与复合单元占比。
+# 17 个 EPFL 设计 × 3 套库，只做到综合（make synth），拿到逻辑面积与复合单元占比。
 # 目的：在跑昂贵的 APR 之前先回答"哪些设计的映射器真的会用复合单元"，
 # 以及给出 17 个设计的 Δ逻辑 分布（不是 2 个设计的点估计）。
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/bgroup-synth17.yml'
 
 jobs:
   synth:
