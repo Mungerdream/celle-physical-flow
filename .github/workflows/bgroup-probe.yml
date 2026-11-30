@@ -1,0 +1,88 @@
+name: bgroup-probe
+# 便宜的终点扫描：只跑到 placement（make place），从日志里读核心区与实例利用率。
+# 两个失效机制（GPL-0301 容量、PPL-0024 引脚周长）都在 placement 及之前就触发，
+# 所以找终点不需要跑布线——比完整流程便宜 3—5 倍。
+# 拿到终点后，再用 bgroup-ladder 对该点做一次完整流程，确认 DRC=0。
+on:
+  workflow_dispatch:
+    inputs:
+      designs:
+        description: 'comma separated designs'
+        default: 'cavlc'
+      libs:
+        description: 'comma separated presets'
+        default: 'basic,full'
+      utils:
+        description: 'util ladder, ascending'
+        default: '68,76,84,88'
+
+jobs:
+  probe:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 14
+      matrix:
+        design: [adder128, bar, cavlc, div, hyp, i2c, int2float, log2, max,
+                 mem_ctrl, multiplier, priority, router, sin, sqrt, square, voter]
+        lib: [basic, full]
+    name: probe (${{ matrix.design }}, ${{ matrix.lib }})
+    steps:
+      - uses: actions/checkout@v4
+        if: contains(github.event.inputs.designs, matrix.design) && contains(github.event.inputs.libs, matrix.lib)
+      - run: docker pull openroad/orfs:latest
+        if: contains(github.event.inputs.designs, matrix.design) && contains(github.event.inputs.libs, matrix.lib)
+
+      - name: probe place
+        if: contains(github.event.inputs.designs, matrix.design) && contains(github.event.inputs.libs, matrix.lib)
+        env:
+          DESIGN: ${{ matrix.design }}
+          PRESET: ${{ matrix.lib }}
+          UTILS: ${{ github.event.inputs.utils }}
+        run: |
+          mkdir -p out
+          docker run --rm -e DESIGN -e PRESET -e UTILS \
+            -v $PWD:/work -v $PWD/out:/out openroad/orfs:latest bash -lc '
+            BINS=$(ls -d /OpenROAD-flow-scripts/tools/install/*/bin 2>/dev/null | tr "\n" ":")
+            export PATH="${BINS}${PATH}"
+            F=/OpenROAD-flow-scripts/flow
+            P=$F/platforms/sky130hd
+            LIBF=$P/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+            CLEF=$P/lef/sky130_fd_sc_hd_merged.lef
+            if [ "$PRESET" != "full" ]; then
+              python3 /work/tools/trim_lib.py --lib $LIBF --lef $CLEF --preset "$PRESET" \
+                --outdir /out/trimmed --json /out/trimmed/trim_report.json >/dev/null
+              cp /out/trimmed/sky130_fd_sc_hd__tt_025C_1v80.lib $P/lib/
+              cp /out/trimmed/sky130_fd_sc_hd_merged.lef $P/lef/
+            fi
+            cd $F
+            mkdir -p designs/sky130hd/$DESIGN
+            cp /work/designs/$DESIGN/config.mk /work/designs/$DESIGN/constraint.sdc designs/sky130hd/$DESIGN/
+            echo "design,lib,util,status,core_area_um2,inst_util_pct,reason" > /out/probe.csv
+            for U in $(echo $UTILS | tr "," " "); do
+              rm -rf results reports logs
+              echo "=== $DESIGN/$PRESET u=$U"
+              if make DESIGN_CONFIG=./designs/sky130hd/$DESIGN/config.mk CORE_UTILIZATION=$U place \
+                   > /tmp/make_$U.log 2>&1; then
+                CORE=$(grep -o "Core area: *[0-9.]*" /tmp/make_$U.log | tail -1 | grep -o "[0-9.]*$")
+                UT=$(grep -o "Utilization: *[0-9.]*" /tmp/make_$U.log | tail -1 | grep -o "[0-9.]*$")
+                echo "$DESIGN,$PRESET,$U,ok,${CORE:-},${UT:-}," >> /out/probe.csv
+              else
+                WHY=$(grep -o "\[ERROR [A-Z]*-[0-9]*\]" /tmp/make_$U.log | tail -1 | tr -d "[]")
+                [ -z "$WHY" ] && WHY=$(grep -o "GRT-[0-9]*\|DPL-[0-9]*\|RSZ-[0-9]*" /tmp/make_$U.log | tail -1)
+                echo "$DESIGN,$PRESET,$U,fail,,,${WHY:-unknown}" >> /out/probe.csv
+                cp /tmp/make_$U.log /out/make_u$U.log
+              fi
+            done
+            cat /out/probe.csv
+          '
+
+      - uses: actions/upload-artifact@v4
+        if: always() && contains(github.event.inputs.designs, matrix.design) && contains(github.event.inputs.libs, matrix.lib)
+        with:
+          name: probe-${{ matrix.design }}-${{ matrix.lib }}
+          path: |
+            out/probe.csv
+            out/make_u*.log
+          if-no-files-found: warn
