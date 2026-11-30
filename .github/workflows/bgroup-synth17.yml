@@ -52,8 +52,7 @@ jobs:
               fi
               rm -rf results/sky130hd/$DESIGN
               echo "=== synth $DESIGN / $PRESET"
-              make DESIGN_CONFIG=./designs/sky130hd/$DESIGN/config.mk \
-                   ./results/sky130hd/$DESIGN/base/1_1_yosys.v > /tmp/syn.log 2>&1 \
+              make DESIGN_CONFIG=./designs/sky130hd/$DESIGN/config.mk synth > /tmp/syn.log 2>&1 \
                 || { echo "SYNTH_FAILED $PRESET"; tail -15 /tmp/syn.log; \
                      python3 /work/tools/synth_row.py --design "$DESIGN" --lib "$PRESET" \
                        --status fail --out /out/synth.csv; continue; }
