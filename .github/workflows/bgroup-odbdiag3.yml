@@ -1,0 +1,97 @@
+name: bgroup-odbdiag3
+# 前两轮的真正原因：openroad 的 CLI **只接受一个 cmd_file**，脚本后面再跟参数会被当成多余参数
+# → 直接打印 usage 并 rc=1（所以看起来"静默无输出"，其实它连脚本都没读）。
+# 正确做法：生成一个 wrapper tcl，先 set argv 再 source 真正的 dump 脚本。
+# 另外镜像里确实没有 Python odb 绑定（`-python` 明确报 not supported）。
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/bgroup-odbdiag3.yml'
+
+jobs:
+  odbdiag3:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    env:
+      PRESET: basic
+      DESIGN: priority
+      UTIL: 50
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker pull openroad/orfs:latest
+
+      - name: flow + wrapper tcl dumps + reconcile
+        run: |
+          mkdir -p out
+          docker run --rm -e PRESET -e DESIGN -e UTIL \
+            -v $PWD:/work -v $PWD/out:/out openroad/orfs:latest bash -lc '
+            set -e
+            BINS=$(ls -d /OpenROAD-flow-scripts/tools/install/*/bin 2>/dev/null | tr "\n" ":")
+            export PATH="${BINS}${PATH}"
+            F=/OpenROAD-flow-scripts/flow
+            P=$F/platforms/sky130hd
+            LIBF=$P/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+            TLEF=$P/lef/sky130_fd_sc_hd.tlef
+            CLEF=$P/lef/sky130_fd_sc_hd_merged.lef
+
+            python3 /work/tools/trim_lib.py --lib $LIBF --lef $CLEF --preset "$PRESET" \
+              --outdir /out/trimmed --json /out/trimmed/trim_report.json
+            cp /out/trimmed/sky130_fd_sc_hd__tt_025C_1v80.lib $P/lib/
+            cp /out/trimmed/sky130_fd_sc_hd_merged.lef $P/lef/
+
+            cd $F
+            mkdir -p designs/sky130hd/$DESIGN
+            cp /work/designs/$DESIGN/config.mk /work/designs/$DESIGN/constraint.sdc designs/sky130hd/$DESIGN/
+            make DESIGN_CONFIG=./designs/sky130hd/$DESIGN/config.mk CORE_UTILIZATION=$UTIL \
+                 > /out/make.log 2>&1 || { echo "FLOW_FAILED"; tail -20 /out/make.log; exit 1; }
+            cp -a results reports logs /out/
+            DEF=$(find /out/results -name 6_final.def | head -1)
+            ODB=$(find /out/results -name 6_final.odb | head -1)
+            echo "DEF=$DEF"; echo "ODB=$ODB"; ls -l "$ODB" 2>&1 || true
+
+            set +e
+            echo "=== route A: read_lef(tech)+read_lef(cells)+read_def, argv via wrapper"
+            printf "set argv [list \"%s\" \"%s\" \"%s\" \"%s\"]\nsource /work/tools/odb_dump.tcl\nexit\n" \
+                   "/out/odb_truthA.txt" "$DEF" "$TLEF" "$CLEF" > /tmp/runA.tcl
+            cat /tmp/runA.tcl
+            openroad -no_init /tmp/runA.tcl > /out/dumpA.log 2>&1
+            echo "rcA=$?"; tail -25 /out/dumpA.log; ls -l /out/odb_truthA.txt 2>&1; head -2 /out/odb_truthA.txt 2>&1
+
+            echo "=== route B: open the flow own .odb with -db (no read_def at all)"
+            if [ -n "$ODB" ]; then
+              printf "set argv [list \"/out/odb_truthB.txt\"]\nsource /work/tools/odb_dump_db.tcl\nexit\n" > /tmp/runB.tcl
+              cat /tmp/runB.tcl
+              openroad -no_init -db "$ODB" /tmp/runB.tcl > /out/dumpB.log 2>&1
+              echo "rcB=$?"; tail -25 /out/dumpB.log; ls -l /out/odb_truthB.txt 2>&1; head -2 /out/odb_truthB.txt 2>&1
+            fi
+            set -e
+
+            for tag in A B; do
+              T=/out/odb_truth$tag.txt
+              if [ -s "$T" ]; then
+                echo "=== reconcile route $tag"
+                python3 /work/tools/odb_truth_parse.py --txt $T --out /out/odb_truth$tag.json && \
+                python3 /work/tools/check_orient.py --truth /out/odb_truth$tag.json --def "$DEF" \
+                     --lef $TLEF --lef $CLEF --out /out/orient_check$tag.json && \
+                python3 /work/tools/orient_summary.py /out/orient_check$tag.json
+              else
+                echo "route $tag: no dump"
+              fi
+            done
+          '
+
+      - name: inventory
+        if: always()
+        run: ls -la out/ | head -30
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: odbdiag3
+          path: |
+            out/odb_truth*.txt
+            out/odb_truth*.json
+            out/orient_check*.json
+            out/dump*.log
+          if-no-files-found: warn
