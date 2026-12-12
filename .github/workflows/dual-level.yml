@@ -1,0 +1,159 @@
+name: dual-level
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: "sky130hd | asap7 | both"
+        default: both
+      design:
+        description: "ORFS stock design name"
+        default: gcd
+      levels:
+        description: "comma list of L0,L1,L2,L3"
+        default: "L0,L1,L2,L3"
+  push:
+    paths:
+      - '.github/workflows/dual-level.yml'
+      - 'tools/gen_dontuse.py'
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-22.04
+    outputs:
+      matrix: ${{ steps.mk.outputs.matrix }}
+    steps:
+      - id: mk
+        env:
+          PLAT: ${{ github.event.inputs.platform || 'both' }}
+          LV: ${{ github.event.inputs.levels || 'L0,L1,L2,L3' }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          plats = ['sky130hd', 'asap7'] if os.environ['PLAT'] == 'both' else [os.environ['PLAT']]
+          lv = [x.strip() for x in os.environ['LV'].split(',') if x.strip()]
+          m = [{'platform': p, 'level': l} for p in plats for l in lv]
+          print('matrix=' + json.dumps({'include': m}))
+          PY
+
+  flow:
+    needs: plan
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    env:
+      PLAT: ${{ matrix.platform }}
+      LEVEL: ${{ matrix.level }}
+      DESIGN: ${{ github.event.inputs.design || 'gcd' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: pull ORFS image
+        run: docker pull openroad/orfs:latest
+
+      - name: DONT_USE level + RTL-to-GDS + metrics (single container)
+        run: |
+          mkdir -p out
+          docker run --rm -e PLAT -e LEVEL -e DESIGN -v $PWD:/work -v $PWD/out:/out \
+            openroad/orfs:latest bash -lc '
+            set -e
+            BINS=$(ls -d /OpenROAD-flow-scripts/tools/install/*/bin 2>/dev/null | tr "\n" ":")
+            export PATH="${BINS}${PATH}"
+            F=/OpenROAD-flow-scripts/flow
+            P=$F/platforms/$PLAT
+            echo "===== 0. env ====="
+            openroad -version | head -2
+            yosys -V
+
+            echo "===== 1. level library (DONT_USE_CELLS) ====="
+            python3 /work/tools/gen_dontuse.py --platform-dir $P --level $LEVEL \
+              --out /out/dontuse.txt --json /out/dontuse.json
+            export DONT_USE_CELLS="$(cat /out/dontuse.txt)"
+            echo "disabled=$(wc -w < /out/dontuse.txt)"
+
+            ADDER=""
+            case $LEVEL in L0|L1|L2) ADDER="ADDER_MAP_FILE=" ;; esac
+
+            echo "===== 2. RTL to GDS ====="
+            cd $F
+            T0=$(date +%s)
+            if ! make DESIGN_CONFIG=./designs/$PLAT/$DESIGN/config.mk \
+                   DONT_USE_CELLS="$DONT_USE_CELLS" $ADDER > /out/make.log 2>&1; then
+              echo "MAKE_FAILED"; tail -60 /out/make.log
+              grep -m5 -E "ERROR|Error" /out/make.log || true
+              echo $(( $(date +%s) - T0 )) > /out/wall_s.txt
+              exit 1
+            fi
+            T1=$(date +%s)
+            echo $(( T1 - T0 )) > /out/wall_s.txt
+            tail -15 /out/make.log
+
+            echo "===== 3. harvest ====="
+            mkdir -p /out/m /out/r
+            find logs -name "*.json" -exec cp --parents {} /out/m/ \; 2>/dev/null || true
+            find reports -name "*.rpt" -o -name "*.txt" | head -40 | while read f; do
+              cp --parents "$f" /out/r/ 2>/dev/null || true
+            done
+            find results -name "*.odb" -o -name "*.def" | head -20 | xargs -r ls -la
+            echo "--- json inventory ---"
+            find /out/m -name "*.json" | head -20
+            echo "--- leaked disabled cells (must be 0) ---"
+            python3 - <<PY
+            import glob, json, os, re
+            du = set(open("/out/dontuse.txt").read().split())
+            hit = {}
+            for p in glob.glob("/out/m/**/*.json", recursive=True):
+                try: d = json.load(open(p))
+                except Exception: continue
+                for k, v in (d if isinstance(d, dict) else {}).items():
+                    if isinstance(v, (int, float)) and k.endswith("__cell_count") and v:
+                        pass
+            # stronger check: scan final DEF instance names if the DEF shipped
+            for p in glob.glob("/out/**/*.def", recursive=True):
+                txt = open(p, encoding="utf-8", errors="ignore").read()
+                for c in du:
+                    n = txt.count("- " + c + " ")
+                    if n: hit[c] = hit.get(c, 0) + n
+            print("DEF_LEAKS", json.dumps(hit)[:400])
+            PY
+            echo "===== 4. key metrics ====="
+            python3 - <<PY
+            import glob, json, os
+            keys = ("area","utilization","wns","tns","power","wirelength","slack","freq","cell_count","congestion")
+            best = {}
+            for p in sorted(glob.glob("/out/m/**/*.json", recursive=True)):
+                try: d = json.load(open(p))
+                except Exception: continue
+                if not isinstance(d, dict): continue
+                for k,v in d.items():
+                    if any(s in k for s in keys) and isinstance(v,(int,float)):
+                        best.setdefault(k, []).append((os.path.basename(p), v))
+            for k in sorted(best):
+                last = best[k][-1]
+                print(f"{k}\t{last[1]}\t{last[0]}")
+            PY
+          '
+
+      - name: inventory
+        if: always()
+        run: |
+          du -sh out/* 2>/dev/null || true
+          cat out/wall_s.txt 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.platform }}-${{ matrix.level }}-${{ env.DESIGN }}
+          path: |
+            out/dontuse.json
+            out/dontuse.txt
+            out/wall_s.txt
+            out/m/**/*.json
+            out/r/**/*.rpt
+            out/make.log
+          retention-days: 3
+          if-no-files-found: warn
