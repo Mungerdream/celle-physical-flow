@@ -1,0 +1,87 @@
+name: t0
+# Iso-Delay T0 calibration + re-run at T0, so absolute PPA can be put side by side
+# with the jx2 numbers.  CLOCK empty  -> stock ORFS SDC period (calibration run).
+# CLOCK=<ns> -> make CLOCK_PERIOD=<ns> (all ORFS SDCs read $::env(CLOCK_PERIOD)).
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/gen_dontuse.py'
+      - 'tools/harvest_metrics.py'
+      - '.github/workflows/t0.yml'
+
+jobs:
+  flow:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include:
+          # ---- wave 1: L0 at the stock clock, just to read WNS (his calibration baseline)
+          - {platform: sky130hd, design: ibex,      level: L0, clock: ""}
+          - {platform: sky130hd, design: riscv32i,  level: L0, clock: ""}
+          - {platform: asap7,    design: aes,       level: L0, clock: ""}
+          - {platform: asap7,    design: ibex,      level: L0, clock: ""}
+          - {platform: asap7,    design: riscv32i,  level: L0, clock: ""}
+    env:
+      PLAT: ${{ matrix.platform }}
+      DESIGN: ${{ matrix.design }}
+      LEVEL: ${{ matrix.level }}
+      CLOCK: ${{ matrix.clock }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker pull openroad/orfs:latest
+
+      - name: level lib + flow
+        run: |
+          mkdir -p out
+          docker run --rm -e PLAT -e DESIGN -e LEVEL -e CLOCK -v $PWD:/work -v $PWD/out:/out \
+            openroad/orfs:latest bash -lc '
+            set -e
+            BINS=$(ls -d /OpenROAD-flow-scripts/tools/install/*/bin 2>/dev/null | tr "\n" ":")
+            export PATH="${BINS}${PATH}"
+            F=/OpenROAD-flow-scripts/flow
+            P=$F/platforms/$PLAT
+            CFGDIR=$F/designs/$PLAT/$DESIGN
+            echo "== stock clock in config =="
+            grep -E "CLOCK_PERIOD|SDC_FILE" $CFGDIR/config.mk || true
+            grep -E "create_clock|clk_period" $(eval echo $(grep -oE "\\$\(DESIGN_HOME\)[^ ]*constraint.sdc" $CFGDIR/config.mk | head -1)) 2>/dev/null | head -3 || true
+
+            python3 /work/tools/gen_dontuse.py --platform-dir $P --level $LEVEL \
+              --out /out/dontuse.txt --json /out/dontuse.json
+            export DONT_USE_CELLS="$(cat /out/dontuse.txt)"
+
+            ADDER=""
+            case $LEVEL in L0|L1|L2) ADDER="ADDER_MAP_FILE=" ;; esac
+            EXTRA=""
+            if [ -n "$CLOCK" ]; then EXTRA="CLOCK_PERIOD=$CLOCK"; fi
+
+            cd $F
+            T0=$(date +%s)
+            if ! make DESIGN_CONFIG=./designs/$PLAT/$DESIGN/config.mk \
+                   DONT_USE_CELLS="$DONT_USE_CELLS" $ADDER $EXTRA > /out/make.log 2>&1; then
+              echo MAKE_FAILED; tail -40 /out/make.log; echo $(( $(date +%s)-T0 )) > /out/wall_s.txt; exit 1
+            fi
+            echo $(( $(date +%s)-T0 )) > /out/wall_s.txt
+            tail -8 /out/make.log
+
+            mkdir -p /out/m /out/r
+            find logs -name "*.json" -exec cp --parents {} /out/m/ \; 2>/dev/null || true
+            cp -a reports results logs /out/ 2>/dev/null || true
+            python3 /work/tools/harvest_metrics.py --out /out --dontuse /out/dontuse.txt
+          '
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: t0-${{ matrix.platform }}-${{ matrix.design }}-${{ matrix.level }}-c${{ matrix.clock }}
+          path: |
+            out/dontuse.json
+            out/metrics_all.json
+            out/leak_check.json
+            out/wall_s.txt
+            out/make.log
+          retention-days: 5
+          if-no-files-found: warn
