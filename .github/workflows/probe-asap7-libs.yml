@@ -1,0 +1,24 @@
+name: probe-asap7-libs
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/probe-asap7-libs.yml'
+jobs:
+  p:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - run: docker pull openroad/orfs:latest
+      - run: |
+          docker run --rm openroad/orfs:latest bash -lc '
+            P=/OpenROAD-flow-scripts/flow/platforms/asap7
+            echo "== lib dir =="; ls $P/lib | head -20
+            echo "== all lib-ish files =="; find $P -name "*.lib*" | head -40
+            echo "== count =="; find $P -name "*.lib*" | wc -l
+            echo "== config LIB vars =="; grep -nE "LIB_FILES|ADDITIONAL_LIBS|LIB_DIR" $P/*.mk $P/config.mk 2>/dev/null | head -20
+            echo "== combinational cells in the libs the flow actually reads =="
+            for f in $(grep -oE "\\$\(PLATFORM_DIR\)/lib/[A-Za-z0-9_.-]+\.lib" $P/*.mk 2>/dev/null | sort -u); do
+              p=${f/\$(PLATFORM_DIR)/$P}; echo "$p"; ls -la "$p" 2>/dev/null
+            done
+          '
