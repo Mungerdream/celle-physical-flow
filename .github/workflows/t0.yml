@@ -19,19 +19,8 @@ jobs:
       max-parallel: 8
       matrix:
         include:
-          # ---- wave 2: re-run at the Iso-Delay T0 measured in wave 1
-          # sky130/gcd T0 = 1.05*(1.1 - (-1.19078)) = 2.4053 ns  (his 2.4053)
           - {platform: sky130hd, design: gcd, level: L0, clock: "2.4053"}
-          - {platform: sky130hd, design: gcd, level: L1, clock: "2.4053"}
-          - {platform: sky130hd, design: gcd, level: L2, clock: "2.4053"}
-          - {platform: sky130hd, design: gcd, level: L3, clock: "2.4053"}
-          # asap7/gcd T0 = 1.05*(0.31 - 0.006636) = 0.3186 ns (his 0.3169)
-          - {platform: asap7,    design: gcd, level: L0, clock: "0.3186"}
-          - {platform: asap7,    design: gcd, level: L1, clock: "0.3186"}
-          - {platform: asap7,    design: gcd, level: L2, clock: "0.3186"}
           - {platform: asap7,    design: gcd, level: L3, clock: "0.3186"}
-          # sky130/aes T0 = 1.05*(3.6 - (-0.156139)) = 3.9439 ns (his 3.9439)
-          - {platform: sky130hd, design: aes, level: L0, clock: "3.9439"}
     env:
       PLAT: ${{ matrix.platform }}
       DESIGN: ${{ matrix.design }}
@@ -63,7 +52,18 @@ jobs:
             ADDER=""
             case $LEVEL in L0|L1|L2) ADDER="ADDER_MAP_FILE=" ;; esac
             EXTRA=""
-            if [ -n "$CLOCK" ]; then EXTRA="CLOCK_PERIOD=$CLOCK"; fi
+            if [ -n "$CLOCK" ]; then
+              export CLOCK_PERIOD=$CLOCK
+              SDC0=$F/designs/$PLAT/$DESIGN/constraint.sdc
+              if [ -f "$SDC0" ]; then
+                sed -E "s/(create_clock[^
+]*-period[[:space:]]+)[0-9.]+/\1$CLOCK/" "$SDC0" > /out/constraint_t0.sdc
+                EXTRA="CLOCK_PERIOD=$CLOCK SDC_FILE=/out/constraint_t0.sdc"
+                echo "== SDC rewrite =="; grep -nE "create_clock|clk_period|PLUSARGS" /out/constraint_t0.sdc | head -5
+              else
+                EXTRA="CLOCK_PERIOD=$CLOCK"
+              fi
+            fi
 
             cd $F
             T0=$(date +%s)
