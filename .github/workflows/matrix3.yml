@@ -20,28 +20,20 @@ jobs:
       max-parallel: 10
       matrix:
         include:
-          # --- bar: is the capacity gain really the mux family? ---
-          - {design: bar,     preset: basic,           util: 70}
-          - {design: bar,     preset: mid,             util: 70}
-          - {design: bar,     preset: mid-minus-mux,   util: 70}
-          - {design: bar,     preset: basic,           util: 84}
-          - {design: bar,     preset: mid,             util: 84}
-          - {design: bar,     preset: mid-minus-mux,   util: 84}
-          - {design: bar,     preset: basic,           util: 88}
-          - {design: bar,     preset: mid,             util: 88}
-          - {design: bar,     preset: mid-minus-mux,   util: 88}
-          # --- multiplier: is the negative eta really the aoi family? ---
-          - {design: multiplier, preset: basic,         util: 40}
-          - {design: multiplier, preset: mid,           util: 40}
-          - {design: multiplier, preset: mid-minus-aoi, util: 40}
-          - {design: multiplier, preset: basic,         util: 50}
-          - {design: multiplier, preset: mid,           util: 50}
-          - {design: multiplier, preset: mid-minus-aoi, util: 50}
+          # --- bar: where does the capacity gain come from? (basic/full ladders already exist) ---
+          - {design: bar, preset: full-lite,      util: 80}
+          - {design: bar, preset: mid,            util: 80}
+          - {design: bar, preset: mid-minus-mux,  util: 80}
+          - {design: bar, preset: mid-minus-maj,  util: 80}
+          # --- multiplier: does dropping the aoi family really help? ---
+          - {design: multiplier, preset: mid,            util: 40}
+          - {design: multiplier, preset: mid-minus-aoi,  util: 40}
+          - {design: multiplier, preset: mid-minus-aoi,  util: 50}
           # --- clock-sensitivity control (20 ns virtual clock) ---
-          - {design: bar20,      preset: basic,         util: 70}
-          - {design: bar20,      preset: mid,           util: 70}
-          - {design: priority20, preset: basic,         util: 50}
-          - {design: priority20, preset: mid,           util: 50}
+          - {design: bar20,      preset: basic,  util: 80}
+          - {design: bar20,      preset: mid,    util: 80}
+          - {design: priority20, preset: basic,  util: 70}
+          - {design: priority20, preset: mid,    util: 70}
     env:
       PRESET: ${{ matrix.preset }}
       DESIGN: ${{ matrix.design }}
