@@ -1,0 +1,30 @@
+name: probe-env
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/probe-env.yml'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker pull openroad/orfs:latest
+      - name: inside image
+        run: |
+          docker run --rm openroad/orfs:latest bash -lc '
+            echo "== openroad =="; openroad -version | head -2
+            echo "== yosys =="; yosys -V
+            echo "== orfs rev =="; (cd /OpenROAD-flow-scripts && git log -1 --format="%H %s" 2>/dev/null) || echo no-git
+            echo "== platforms =="; ls /OpenROAD-flow-scripts/flow/platforms
+            echo "== sky130hd designs =="; ls /OpenROAD-flow-scripts/flow/designs/sky130hd | tr "\n" " "
+            echo; echo "== asap7 designs =="; ls /OpenROAD-flow-scripts/flow/designs/asap7 | tr "\n" " "
+            echo; echo "== DONT_USE in tcl/mk =="; grep -rn "DONT_USE_CELLS" /OpenROAD-flow-scripts/flow/scripts /OpenROAD-flow-scripts/flow/Makefile 2>/dev/null | head -20
+            echo "== asap7 gcd config =="; cat /OpenROAD-flow-scripts/flow/designs/asap7/gcd/config.mk 2>/dev/null
+            echo "== sky130hd gcd config =="; cat /OpenROAD-flow-scripts/flow/designs/sky130hd/gcd/config.mk 2>/dev/null
+            echo "== metrics json example =="; find /OpenROAD-flow-scripts/flow -name "*.json" -path "*logs*" 2>/dev/null | head -3
+            echo "== python odb =="; python3 -c "import odb; print(\"odb ok\")" 2>&1 | head -2
+          '
