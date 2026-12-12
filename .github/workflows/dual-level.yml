@@ -15,6 +15,7 @@ on:
     paths:
       - '.github/workflows/dual-level.yml'
       - 'tools/gen_dontuse.py'
+      - 'tools/harvest_metrics.py'
 permissions:
   contents: read
 
@@ -95,47 +96,12 @@ jobs:
             echo "===== 3. harvest ====="
             mkdir -p /out/m /out/r
             find logs -name "*.json" -exec cp --parents {} /out/m/ \; 2>/dev/null || true
-            find reports -name "*.rpt" -o -name "*.txt" | head -40 | while read f; do
+            find reports \( -name "*.rpt" -o -name "*.txt" \) | head -40 | while read f; do
               cp --parents "$f" /out/r/ 2>/dev/null || true
             done
-            find results -name "*.odb" -o -name "*.def" | head -20 | xargs -r ls -la
-            echo "--- json inventory ---"
-            find /out/m -name "*.json" | head -20
-            echo "--- leaked disabled cells (must be 0) ---"
-            python3 - <<PY
-            import glob, json, os, re
-            du = set(open("/out/dontuse.txt").read().split())
-            hit = {}
-            for p in glob.glob("/out/m/**/*.json", recursive=True):
-                try: d = json.load(open(p))
-                except Exception: continue
-                for k, v in (d if isinstance(d, dict) else {}).items():
-                    if isinstance(v, (int, float)) and k.endswith("__cell_count") and v:
-                        pass
-            # stronger check: scan final DEF instance names if the DEF shipped
-            for p in glob.glob("/out/**/*.def", recursive=True):
-                txt = open(p, encoding="utf-8", errors="ignore").read()
-                for c in du:
-                    n = txt.count("- " + c + " ")
-                    if n: hit[c] = hit.get(c, 0) + n
-            print("DEF_LEAKS", json.dumps(hit)[:400])
-            PY
-            echo "===== 4. key metrics ====="
-            python3 - <<PY
-            import glob, json, os
-            keys = ("area","utilization","wns","tns","power","wirelength","slack","freq","cell_count","congestion")
-            best = {}
-            for p in sorted(glob.glob("/out/m/**/*.json", recursive=True)):
-                try: d = json.load(open(p))
-                except Exception: continue
-                if not isinstance(d, dict): continue
-                for k,v in d.items():
-                    if any(s in k for s in keys) and isinstance(v,(int,float)):
-                        best.setdefault(k, []).append((os.path.basename(p), v))
-            for k in sorted(best):
-                last = best[k][-1]
-                print(f"{k}\t{last[1]}\t{last[0]}")
-            PY
+            cp -a results reports logs /out/ 2>/dev/null || true
+            echo "===== 4. metrics + leak check ====="
+            python3 /work/tools/harvest_metrics.py --out /out --dontuse /out/dontuse.txt
           '
 
       - name: inventory
@@ -150,6 +116,8 @@ jobs:
           name: ${{ matrix.platform }}-${{ matrix.level }}-${{ env.DESIGN }}
           path: |
             out/dontuse.json
+            out/metrics_all.json
+            out/leak_check.json
             out/dontuse.txt
             out/wall_s.txt
             out/m/**/*.json
