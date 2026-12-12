@@ -1,0 +1,116 @@
+name: matrix3
+# Family ablation + clock-sensitivity arms on the sky130hd ladder harness.
+# Same body as bgroup-shrink (trim -> make -> measure -> one runs.csv row),
+# only the matrix and the preset list are new.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'bgroup/**'
+      - 'tools/trim_lib.py'
+      - 'designs/**'
+      - '.github/workflows/matrix3.yml'
+
+jobs:
+  flow:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        include:
+          # --- bar: is the capacity gain really the mux family? ---
+          - {design: bar,     preset: basic,           util: 70}
+          - {design: bar,     preset: mid,             util: 70}
+          - {design: bar,     preset: mid-minus-mux,   util: 70}
+          - {design: bar,     preset: basic,           util: 84}
+          - {design: bar,     preset: mid,             util: 84}
+          - {design: bar,     preset: mid-minus-mux,   util: 84}
+          - {design: bar,     preset: basic,           util: 88}
+          - {design: bar,     preset: mid,             util: 88}
+          - {design: bar,     preset: mid-minus-mux,   util: 88}
+          # --- multiplier: is the negative eta really the aoi family? ---
+          - {design: multiplier, preset: basic,         util: 40}
+          - {design: multiplier, preset: mid,           util: 40}
+          - {design: multiplier, preset: mid-minus-aoi, util: 40}
+          - {design: multiplier, preset: basic,         util: 50}
+          - {design: multiplier, preset: mid,           util: 50}
+          - {design: multiplier, preset: mid-minus-aoi, util: 50}
+          # --- clock-sensitivity control (20 ns virtual clock) ---
+          - {design: bar20,      preset: basic,         util: 70}
+          - {design: bar20,      preset: mid,           util: 70}
+          - {design: priority20, preset: basic,         util: 50}
+          - {design: priority20, preset: mid,           util: 50}
+    env:
+      PRESET: ${{ matrix.preset }}
+      DESIGN: ${{ matrix.design }}
+      UTIL: ${{ matrix.util }}
+      SEED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker pull openroad/orfs:latest
+
+      - name: run + measure
+        run: |
+          mkdir -p out
+          docker run --rm -e PRESET -e DESIGN -e UTIL -e SEED \
+            -v $PWD:/work -v $PWD/out:/out openroad/orfs:latest bash -lc '
+            set -e
+            BINS=$(ls -d /OpenROAD-flow-scripts/tools/install/*/bin 2>/dev/null | tr "\n" ":")
+            export PATH="${BINS}${PATH}"
+            F=/OpenROAD-flow-scripts/flow
+            P=$F/platforms/sky130hd
+            LIBF=$P/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+            TLEF=$P/lef/sky130_fd_sc_hd.tlef
+            CLEF=$P/lef/sky130_fd_sc_hd_merged.lef
+
+            python3 /work/tools/trim_lib.py --lib $LIBF --lef $CLEF --preset "$PRESET" \
+              --outdir /out/trimmed --json /out/trimmed/trim_report.json
+            cp /out/trimmed/sky130_fd_sc_hd__tt_025C_1v80.lib $P/lib/
+            cp /out/trimmed/sky130_fd_sc_hd_merged.lef $P/lef/
+
+            cd $F
+            mkdir -p designs/sky130hd/$DESIGN
+            cp /work/designs/$DESIGN/config.mk /work/designs/$DESIGN/constraint.sdc designs/sky130hd/$DESIGN/
+            T0=$(date +%s)
+            if ! make DESIGN_CONFIG=./designs/sky130hd/$DESIGN/config.mk \
+                   CORE_UTILIZATION=$UTIL > /out/make.log 2>&1; then
+              echo "MAKE_FAILED at util=$UTIL"; tail -30 /out/make.log
+              echo $(( $(date +%s) - T0 )) > /out/wall_s.txt
+              cp -a logs results /out/ 2>/dev/null || true
+              printf "status,design,preset,util,note\nfail,%s,%s,%s,flow_failed\n" "$DESIGN" "$PRESET" "$UTIL" > /out/runs.csv
+              exit 0
+            fi
+            echo $(( $(date +%s) - T0 )) > /out/wall_s.txt
+            tail -6 /out/make.log
+            cp -a results reports logs /out/
+
+            DEF=$(find /out/results -name 6_final.def | head -1)
+            python3 /work/tools/pin_density.py --def "$DEF" --lef $TLEF --lef $CLEF \
+                 --grids 2.5,5,10 --out /out/density.json
+            python3 /work/tools/cell_usage.py --def "$DEF" --out /out/usage.json
+            python3 /work/tools/check_run.py --rundir /out --json /out/three_checks.json || true
+            python3 /work/tools/collect.py --rundir /out --design $DESIGN --lib $PRESET --seed $SEED \
+                 --density /out/density.json --csv /out/runs.csv \
+                 --notes "ablate util=$UTIL den=0.65 vclk(sdc)=$(grep -o "period [0-9]*" /work/designs/$DESIGN/constraint.sdc | head -1) load=50fF"
+          '
+
+      - name: inventory
+        if: always()
+        run: |
+          du -sh out/* 2>/dev/null | tail -3 || true
+          cat out/wall_s.txt 2>/dev/null || true
+          cat out/runs.csv 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m3-${{ matrix.preset }}-u${{ matrix.util }}-${{ matrix.design }}
+          path: |
+            out/runs.csv
+            out/wall_s.txt
+            out/trimmed/trim_report.json
+            out/usage.json
+          retention-days: 3
+          if-no-files-found: warn
