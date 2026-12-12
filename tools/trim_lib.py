@@ -38,11 +38,34 @@ PRESETS = {
     "basic-maj3": ["and2", "or2", "nand2", "nor2", "xor2", "xnor2", "inv", "buf", "maj3"],
     "full-lite": ["and2", "or2", "nand2", "nor2", "xor2", "xnor2", "inv", "buf",
                   "fa", "ha", "maj3", "mux2"],
+    # "mid" = full-lite + compact AOI/OAI/AO/OA (<=4 inputs).  This is the
+    # closest analogue of the curated 110-cell "full" used elsewhere in the
+    # project, so family ablations are run against it rather than against the
+    # untrimmed 428-cell library (where "removing a family" is not expressible).
+    "mid": ["and2", "or2", "nand2", "nor2", "xor2", "xnor2", "inv", "buf",
+            "fa", "ha", "maj3", "mux2",
+            "a21o", "a21oi", "a21bo", "a21boi", "a22o", "a22oi", "a2bb2o", "a2bb2oi",
+            "o21a", "o21ai", "o21ba", "o21bai", "o22a", "o22ai", "o2bb2a", "o2bb2ai"],
+    "full-lite-minus-maj": ["and2", "or2", "nand2", "nor2", "xor2", "xnor2", "inv", "buf",
+                            "fa", "ha", "mux2"],
+    "full-lite-minus-mux": ["and2", "or2", "nand2", "nor2", "xor2", "xnor2", "inv", "buf",
+                            "fa", "ha", "maj3"],
+    "mid-minus-mux": ["and2", "or2", "nand2", "nor2", "xor2", "xnor2", "inv", "buf",
+                      "fa", "ha", "maj3",
+                      "a21o", "a21oi", "a21bo", "a21boi", "a22o", "a22oi", "a2bb2o", "a2bb2oi",
+                      "o21a", "o21ai", "o21ba", "o21bai", "o22a", "o22ai", "o2bb2a", "o2bb2ai"],
+    "mid-minus-maj": ["and2", "or2", "nand2", "nor2", "xor2", "xnor2", "inv", "buf",
+                      "fa", "ha", "mux2",
+                      "a21o", "a21oi", "a21bo", "a21boi", "a22o", "a22oi", "a2bb2o", "a2bb2oi",
+                      "o21a", "o21ai", "o21ba", "o21bai", "o22a", "o22ai", "o2bb2a", "o2bb2ai"],
+    "mid-minus-aoi": ["and2", "or2", "nand2", "nor2", "xor2", "xnor2", "inv", "buf",
+                      "fa", "ha", "maj3", "mux2"],
     "full-minus-a": None,  # full minus the a21oi family, see DROP_PRESETS
 }
 
 DROP_PRESETS = {
     "full-minus-a": ["a21oi", "a21o", "o21ai", "o21a"],
+    "mid-minus-aoi": ["a21", "a22", "a2bb2", "o21", "o22", "o2bb2"],
 }
 
 # Cells the flow itself needs no matter which logic preset is used: tap cells,

@@ -110,7 +110,7 @@ def main():
     ap.add_argument("--json")
     a = ap.parse_args()
 
-    libs = glob.glob(os.path.join(a.platform_dir, "lib", "*.lib"))
+    libs = glob.glob(os.path.join(a.platform_dir, "lib", "**", "*.lib"), recursive=True)
     if not libs:
         raise SystemExit("no .lib under " + a.platform_dir)
     cells, per_lib = [], {}
