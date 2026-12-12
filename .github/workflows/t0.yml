@@ -19,12 +19,19 @@ jobs:
       max-parallel: 8
       matrix:
         include:
-          # ---- wave 1: L0 at the stock clock, just to read WNS (his calibration baseline)
-          - {platform: sky130hd, design: ibex,      level: L0, clock: ""}
-          - {platform: sky130hd, design: riscv32i,  level: L0, clock: ""}
-          - {platform: asap7,    design: aes,       level: L0, clock: ""}
-          - {platform: asap7,    design: ibex,      level: L0, clock: ""}
-          - {platform: asap7,    design: riscv32i,  level: L0, clock: ""}
+          # ---- wave 2: re-run at the Iso-Delay T0 measured in wave 1
+          # sky130/gcd T0 = 1.05*(1.1 - (-1.19078)) = 2.4053 ns  (his 2.4053)
+          - {platform: sky130hd, design: gcd, level: L0, clock: "2.4053"}
+          - {platform: sky130hd, design: gcd, level: L1, clock: "2.4053"}
+          - {platform: sky130hd, design: gcd, level: L2, clock: "2.4053"}
+          - {platform: sky130hd, design: gcd, level: L3, clock: "2.4053"}
+          # asap7/gcd T0 = 1.05*(0.31 - 0.006636) = 0.3186 ns (his 0.3169)
+          - {platform: asap7,    design: gcd, level: L0, clock: "0.3186"}
+          - {platform: asap7,    design: gcd, level: L1, clock: "0.3186"}
+          - {platform: asap7,    design: gcd, level: L2, clock: "0.3186"}
+          - {platform: asap7,    design: gcd, level: L3, clock: "0.3186"}
+          # sky130/aes T0 = 1.05*(3.6 - (-0.156139)) = 3.9439 ns (his 3.9439)
+          - {platform: sky130hd, design: aes, level: L0, clock: "3.9439"}
     env:
       PLAT: ${{ matrix.platform }}
       DESIGN: ${{ matrix.design }}
