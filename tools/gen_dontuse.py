@@ -98,7 +98,12 @@ LEVEL_KEEP = {
 
 
 def cells_from_lib(path):
-    txt = open(path, encoding="utf-8", errors="ignore").read()
+    if path.endswith(".gz"):
+        import gzip
+        with gzip.open(path, "rt", encoding="utf-8", errors="ignore") as f:
+            txt = f.read()
+    else:
+        txt = open(path, encoding="utf-8", errors="ignore").read()
     return re.findall(r'cell\s*\(\s*"?([A-Za-z0-9_]+)', txt)
 
 
@@ -110,7 +115,8 @@ def main():
     ap.add_argument("--json")
     a = ap.parse_args()
 
-    libs = glob.glob(os.path.join(a.platform_dir, "lib", "**", "*.lib"), recursive=True)
+    libs = (glob.glob(os.path.join(a.platform_dir, "lib", "**", "*.lib"), recursive=True)
+            + glob.glob(os.path.join(a.platform_dir, "lib", "**", "*.lib.gz"), recursive=True))
     if not libs:
         raise SystemExit("no .lib under " + a.platform_dir)
     cells, per_lib = [], {}
